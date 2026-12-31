@@ -1,4 +1,4 @@
-import {useId, useState, useRef} from 'react'
+import {useId, useLayoutEffect, useState, useRef} from 'react'
 import {ArrowUp, Check, ChevronLeft, ChevronRight, Flag, Sunrise, CalendarClock, Inbox} from 'lucide-react'
 import {inBacklog,taskDay} from '../calendar/reschedule'
 import {weekDates} from '../settings/week'
@@ -17,8 +17,20 @@ function shift(date:Date, offset:number){
   return new Date(date.getFullYear(),date.getMonth(),date.getDate()+offset,12)
 }
 
-function Capture({date}:{date:string}){
+type CaptureDraft={title:string;time:string}
+export type DailyDrafts=Map<string,CaptureDraft>
+const emptyDraft={title:'',time:''}
+
+function Capture({date,drafts}:{date:string;drafts:DailyDrafts}){
   const {active}=useAreas()
+  // The date picker moves a whole draft. Backlog has no time, so it gets its own.
+  const scope=(date?'plan:':'backlog:')+active.id
+  const [draft,setDraft]=useState(()=>drafts.get(scope)??emptyDraft)
+  function update(next:CaptureDraft){
+    if(next.title||next.time)drafts.set(scope,next)
+    else drafts.delete(scope)
+    setDraft(next)
+  }
   const prefs=usePreferences()
   const input=useRef<HTMLInputElement>(null)
   const [busy,setBusy]=useState(false)
@@ -42,7 +54,12 @@ function Capture({date}:{date:string}){
       data.set('minutes',prefs.estimate)
       data.set('notes','')
       setBusy(true);fail(undefined)
-      try{await saveTask(data);form.reset();input.current?.focus()}
+      try{
+        await saveTask(data)
+        // A newly mounted form may already have replaced this draft.
+        if(drafts.get(scope)===draft)update(emptyDraft)
+        input.current?.focus()
+      }
       catch(error){
         if(error instanceof UnavailableTime){
           fail({field:'time',date,message:error.message})
@@ -52,33 +69,41 @@ function Capture({date}:{date:string}){
       }
       finally{setBusy(false)}
     }}>
-      <input ref={input} name="title" aria-label="New task" readOnly={busy}
+      <input ref={input} name="title" aria-label="New task" readOnly={busy} value={draft.title}
         aria-invalid={invalidTitle||undefined} aria-describedby={invalidTitle?errorId:undefined}
-        onChange={e=>{if(invalidTitle&&e.target.value.trim())fail(undefined)}}
+        onChange={e=>{
+          update({...draft,title:e.target.value})
+          if(invalidTitle&&e.target.value.trim())fail(undefined)
+        }}
         placeholder={date?'Add a task':'Add to backlog'}/>
-      {date&&<input name="time" type="time" aria-label="Due time" readOnly={busy} key={date}
+      {date&&<input name="time" type="time" aria-label="Due time" readOnly={busy} value={draft.time}
         aria-invalid={invalidTime||undefined} aria-describedby={invalidTime?errorId:undefined}
-        onChange={()=>{if(invalidTime)fail(undefined)}}/>}
+        onChange={e=>{update({...draft,time:e.target.value});if(invalidTime)fail(undefined)}}/>}
       <button disabled={busy} aria-label={date?"Add to plan":"Add to backlog"}><ArrowUp size={19}/></button>
     </form>
     {error&&(error.field!=='time'||invalidTime)&&<p role="alert" id={errorId}>{error.message}</p>}
   </>
 }
 
-function PlanRow({task,categories,today,move}:{task:Task;categories:string[];today:string;move:(task:Task)=>void}){
+function PlanRow({task,categories,today,move,rememberFocus}:{task:Task;categories:string[];today:string;move:(task:Task)=>void;rememberFocus:(control:HTMLButtonElement,task?:Task)=>void}){
   const [busy,setBusy]=useState(false)
+  const writing=useRef(false)
   const [error,fail]=useState(false)
   const due=task.dueAt&&new Date(task.dueAt)
   const scheduled=taskDay(task)
   const overdue=scheduled&&scheduled<today&&!task.completedAt
   const prefs=usePreferences()
   return <li data-done={!!task.completedAt}>
-    <button className="day-check" role="checkbox" aria-checked={!!task.completedAt} aria-label={task.title} disabled={busy}
-      onClick={async()=>{
+    <button className="day-check" role="checkbox" aria-checked={!!task.completedAt} aria-label={task.title} aria-disabled={busy||undefined}
+      onClick={async event=>{
+        if(writing.current)return
+        writing.current=true
+        const control=event.currentTarget
+        rememberFocus(control,task)
         setBusy(true);fail(false)
         try{await setTaskCompleted(task.id,!task.completedAt)}
-        catch{fail(true)}
-        finally{setBusy(false)}
+        catch{rememberFocus(control);fail(true)}
+        finally{writing.current=false;setBusy(false)}
       }}>{task.completedAt&&<Check size={14}/>}</button>
     <TaskEditor task={task} categories={categories} trigger={<>
       <span>{task.title}</span>
@@ -91,7 +116,7 @@ function PlanRow({task,categories,today,move}:{task:Task;categories:string[];tod
   </li>
 }
 
-export function Daily({today,openCalendar,picked,pick,backlog,showBacklog}:{backlog:boolean;showBacklog:(show:boolean)=>void;picked?:Date;pick:(date?:Date)=>void;today:Date;openCalendar:(date:string)=>void}){
+export function Daily({today,openCalendar,picked,pick,backlog,showBacklog,drafts}:{drafts:DailyDrafts;backlog:boolean;showBacklog:(show:boolean)=>void;picked?:Date;pick:(date?:Date)=>void;today:Date;openCalendar:(date:string)=>void}){
   const prefs=usePreferences()
   const tasks=useTasks()
   const [limit,show]=useState(30)
@@ -104,8 +129,37 @@ export function Daily({today,openCalendar,picked,pick,backlog,showBacklog}:{back
   const pending=(tasks??[]).filter(t=>inBacklog(t,current))
     .sort((a,b)=>(taskDay(a)??'z').localeCompare(taskDay(b)??'z'))
   const rows=backlog?pending:planned
+  const plan=useRef<HTMLElement>(null)
+  const heading=useRef<HTMLHeadingElement>(null)
+  const returnFocus=useRef(false)
+  const completionFocus=useRef<{control:HTMLButtonElement;id:string;checked:boolean;index:number;view:string}>(null)
+  const view=(backlog?'backlog:':'plan:')+date
+  useLayoutEffect(()=>{
+    if(returnFocus.current&&!picked){
+      returnFocus.current=false
+      plan.current?.querySelector<HTMLButtonElement>('.daily-week [aria-current=date]')?.focus()
+    }
+    const pending=completionFocus.current
+    if(!pending)return
+    if(pending.view!==view){completionFocus.current=null;return}
+    const task=tasks?.find(task=>task.id===pending.id)
+    if(task&&!!task.completedAt!==pending.checked)return
+    completionFocus.current=null
+    if(document.activeElement!==document.body)return
+    const controls=plan.current?.querySelectorAll<HTMLButtonElement>('.day-check')
+    const next=controls?.item(Math.min(pending.index,controls.length-1))
+    const target=pending.control.isConnected?pending.control:next??heading.current
+    target?.focus()
+  })
+  function rememberFocus(control:HTMLButtonElement,task?:Task){
+    if(!task){
+      if(completionFocus.current?.control===control)completionFocus.current=null
+    }else if(document.activeElement===control){
+      completionFocus.current={control,id:task.id,checked:!task.completedAt,index:rows.indexOf(task),view}
+    }
+  }
   const completed=planned.filter(t=>t.completedAt).length
-  const next=planned.find(t=>t.pinned&&!t.completedAt)??nextFocusTask(planned)?.task??planned.find(t=>!t.completedAt)
+  const next=rows.find(t=>t.pinned&&!t.completedAt)??nextFocusTask(rows)?.task??rows.find(t=>!t.completedAt)
   const categories=categoriesOf(tasks??[])
   const period=today.getHours()<12?'morning':today.getHours()<18?'afternoon':'evening'
   const dates=new Set(tasks?.filter(t=>!t.completedAt).map(taskDay))
@@ -115,13 +169,13 @@ export function Daily({today,openCalendar,picked,pick,backlog,showBacklog}:{back
       <h1>{prefs.greeting==='Show'?<>Good <em>{period}.</em></>:'My day'}</h1>
     </div>
     <div className="day-columns">
-      <section className="day-glass day-plan" aria-label="Daily plan">
+      <section ref={plan} className="day-glass day-plan" aria-label="Daily plan">
         <div className="day-head">
-          <h2>{backlog?'Backlog':date===current?'Today’s plan':selected.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</h2>
+          <h2 ref={heading} tabIndex={-1}>{backlog?'Backlog':date===current?'Today’s plan':selected.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</h2>
           {!backlog&&<small aria-live="polite">{completed} of {planned.length} done</small>}
           <button className="day-switch" onClick={()=>{showBacklog(!backlog);show(30)}}><Inbox size={16}/>{backlog?'Day plan':'Backlog · '+pending.length}</button>
           {!backlog&&<>
-          {picked&&<button onClick={()=>pick(undefined)} aria-label="Return to today">Today</button>}
+          {picked&&<button onClick={event=>{returnFocus.current=document.activeElement===event.currentTarget;pick(undefined)}} aria-label="Return to today">Today</button>}
           <button aria-label="Previous week" onClick={()=>pick(shift(selected,-7))}><ChevronLeft size={18}/></button>
           <button aria-label="Next week" onClick={()=>pick(shift(selected,7))}><ChevronRight size={18}/></button>
           </>}
@@ -130,17 +184,17 @@ export function Daily({today,openCalendar,picked,pick,backlog,showBacklog}:{back
           aria-current={day(d)===current?'date':undefined} aria-description={d.toDateString()+(dates.has(day(d))?', scheduled tasks':'')} data-scheduled={dates.has(day(d))} onClick={()=>pick(day(d)===current?undefined:d)}>
           {d.toLocaleDateString('en-US',{weekday:'short'})}<strong>{d.getDate()}</strong>
         </button>)}</div>}
-        <Capture date={backlog?'':date}/>
+        <Capture key={backlog?'backlog':'plan'} date={backlog?'':date} drafts={drafts}/>
         {feedback}
         {!tasks?<p role="status">Loading plan…</p>:!rows.length?
           backlog?<p className="day-empty">No unscheduled or overdue tasks.</p>:<p className="day-empty">Your day is open. <button onClick={()=>openCalendar(date)}>View calendar</button></p>:
-          <ul className="day-list">{rows.slice(0,limit).map(task=><PlanRow move={move} key={task.id} task={task} today={current} categories={categories}/>)}</ul>}
+          <ul className="day-list">{rows.slice(0,limit).map(task=><PlanRow move={move} rememberFocus={rememberFocus} key={task.id} task={task} today={current} categories={categories}/>)}</ul>}
         {rows.length>limit&&<button className="day-more" onClick={()=>show(limit+30)}>Show more tasks</button>}
       </section>
       {prefs.timer==='Show'&&<section className="day-glass day-focus" aria-label="Focus">
         <h2>Focus</h2>
         <Timer/>
-        <p title={next?.title}>{next?'Up next · '+next.title:planned.length?'Plan complete':'Open session'}</p>
+        <p title={next?.title}>{next?'Up next · '+next.title:rows.length?'Plan complete':'Open session'}</p>
       </section>}
     </div>
   </>

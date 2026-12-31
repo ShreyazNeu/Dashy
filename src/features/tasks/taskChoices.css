@@ -95,6 +95,10 @@
 .shell .task-row .task-row-title > span {
   grid-area:1/2; min-inline-size:0; overflow-wrap:anywhere; color:var(--ink);
 }
+@media(max-width:360px) {
+  .shell .task-row .task-row-title { grid-column:1/-1 }
+  .shell .task-row > .item > .pin { grid-column:2 }
+}
 .shell .task-row .task-row-check {
   grid-area:1/1; appearance:none; display:block; margin:0; width:var(--task-check-size); height:var(--task-check-size);
   border:1px solid color-mix(in srgb,var(--ink) 50%,var(--line)); border-radius:var(--radius-control);

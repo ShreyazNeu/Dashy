@@ -1,5 +1,5 @@
 import {desktop} from '../lib/db'
-import {Daily} from '../features/daily/Daily'
+import {Daily,type DailyDrafts} from '../features/daily/Daily'
 import {EditorHost} from '../components/ui/Editor'
 import {DailyBar} from '../features/daily/DailyBar'
 import {day} from '../lib/date'
@@ -51,6 +51,11 @@ class ViewBoundary extends Component<{children:ReactNode;exit?:()=>void}> {
 }
 
 type Route={page:string;taskId?:string;focusAgenda?:boolean}
+type WorkspaceView={route:Route;selectedDate:string;backlog:boolean;picked?:Date}
+
+function initialView():WorkspaceView{
+  return {route:{page:'Today'},selectedDate:day(),backlog:false}
+}
 
 export default function App(){
   const [draft,setDraft]=useState<Layouts>()
@@ -82,29 +87,48 @@ export default function App(){
     catch{reportLayoutIssue('Could not save layout. Your changes are still here. Try again.')}
     finally{markSavingLayout(false)}
   }
-  const [selectedDate,setDate]=useState(()=>day())
-  const [route,setRoute]=useState<Route>({page:'Today'})
-  const [backlog,showBacklog]=useState(false)
-  const [picked,pickDay]=useState<Date>()
+  const [view,setView]=useState(initialView)
+  const {route,selectedDate,backlog,picked}=view
+  const historyFocus=useRef(false)
+  const [dailyDrafts]=useState<DailyDrafts>(()=>new Map())
+  useLayoutEffect(()=>{
+    if(desktop)return
+    function restore(event:PopStateEvent){
+      const previous:WorkspaceView=event.state?.vosView??initialView()
+      historyFocus.current=true
+      setView(previous)
+    }
+    window.addEventListener('popstate',restore)
+    return ()=>window.removeEventListener('popstate',restore)
+  },[])
+  useLayoutEffect(()=>{
+    if(desktop)return
+    const saved={...view,route:{...view.route,focusAgenda:undefined}}
+    history.replaceState({...history.state,vosView:saved},'')
+  },[view])
+  const setDate=(selectedDate:string)=>setView(current=>({...current,selectedDate}))
+  const showBacklog=(backlog:boolean)=>setView(current=>({...current,backlog}))
+  const pickDay=(picked?:Date)=>setView(current=>({...current,picked}))
+  function navigate(next:WorkspaceView){
+    if(!desktop&&(next.route.page!==route.page||next.route.taskId!==route.taskId))history.pushState(null,'')
+    setView(next)
+  }
   function select(page:string){
-    if(page==='Today')pickDay(undefined)
-    if(page==='Calendar'&&picked)setDate(day(picked))
-    showBacklog(false)
-    setRoute({page})
+    navigate({...view,route:{page},backlog:false,picked:page==='Today'?undefined:picked,
+      selectedDate:page==='Calendar'&&picked?day(picked):selectedDate})
     window.scrollTo(0,0)
   }
   function openCalendar(value:string){
-    setDate(value)
-    setRoute({page:'Calendar',focusAgenda:true})
+    navigate({...view,selectedDate:value,route:{page:'Calendar',focusAgenda:true}})
   }
-  const openTask=(taskId:string)=>setRoute({page:'Tasks',taskId})
+  const openTask=(taskId:string)=>navigate({...view,route:{page:'Tasks',taskId}})
   const [tab,setTab]=useState('Appearance')
   const savedLight=useTheme()
   const savedPrefs=usePreferenceData()
   const active=useDesign(savedPrefs.studioId)
   const [preview,edit]=useState<Design>()
   // The studio uses Home as a preview canvas, not as a navigation action.
-  const {page,taskId,focusAgenda}:Route=preview?{page:'Home'}:route
+  const {page,taskId,focusAgenda}:Route=preview||arranging?{page:'Home'}:route
   const viewName=preview?'Theme Studio':arranging?'Adjust Home':page==='Today'&&backlog?'Backlog':
     page==='Settings'?tab+' settings':page==='Home'?'Custom dashboard':page
   useLayoutEffect(()=>{document.title=viewName+' · vOS'},[viewName])
@@ -130,6 +154,11 @@ export default function App(){
   const layouts=useLayouts()
   const taskData=useTaskData(areas?.active.id)
   const tasks=taskData.allTasks
+  useLayoutEffect(()=>{
+    if(!historyFocus.current||preview||arranging||!areas||!tasks||savedLight===undefined)return
+    historyFocus.current=false
+    document.getElementById('main')?.focus({preventScroll:true})
+  },[view,preview,arranging,areas,tasks,savedLight])
   const ThemeIcon=light?Moon:Sun
   const today=useToday()
   const greeting=today.getHours()<12?'Good morning':today.getHours()<18?'Good afternoon':'Good evening'
@@ -148,7 +177,13 @@ export default function App(){
     <div className={light?'shell alpine light':'shell alpine'} data-page={page} {...appearance} data-scenery={alpine&&!light?'':undefined} data-daylight={alpine&&light?'':undefined}
     data-desktop={desktop}>
     {!alpine&&<Wallpaper background={prefs.background} override={design?.wallpaper}/>}
-    <a className="skip-link" href="#main">Skip to main content</a>
+    <a className="skip-link" href="#main" onClick={event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return
+      const target=document.getElementById('main')
+      if(!target)return
+      event.preventDefault()
+      target.focus()
+    }}>Skip to main content</a>
     <span className="sr-only" role="status">{viewName}</span>
     <main id={home?'main':undefined} tabIndex={-1} data-studio={!!preview}><EditorHost>
       {!preview&&!draft&&<DailyBar page={page} select={select} categories={categoriesOf(tasks)} date={page==='Calendar'?selectedDate:undefined} plan={page==='Today'&&!backlog?day(picked??today):undefined}/>}
@@ -189,7 +224,7 @@ export default function App(){
             edit({visual:active?.visual,motion:active?.motion,rail:active?.rail,wallpaper:active?.wallpaper,id:active?.id??'',name:active?.name??'',cards:active?.cards??{},base:capture(savedPrefs,!!savedLight)})
             studioScroll.current=window.scrollY
             // A calendar handoff already focused its agenda before the studio opened.
-            if(route.focusAgenda)setRoute({...route,focusAgenda:false})
+            if(route.focusAgenda)setView(current=>({...current,route:{...current.route,focusAgenda:false}}))
             window.scrollTo(0,0)
           }}><Paintbrush size={16}/>Theme Studio</button>}
           <AppearanceMenu/>
@@ -204,7 +239,7 @@ export default function App(){
       </div>}
       </header>}
       {preferenceIssue&&<FieldFeedback>{preferenceIssue}</FieldFeedback>}
-      {page==='Today'&&<Daily backlog={backlog} showBacklog={showBacklog} picked={picked} pick={pickDay} today={today} openCalendar={openCalendar}/>}
+      {page==='Today'&&<Daily key={areas.active.id} drafts={dailyDrafts} backlog={backlog} showBacklog={showBacklog} picked={picked} pick={pickDay} today={today} openCalendar={openCalendar}/>}
       {home&&<DayStrip openCalendar={openCalendar} config={design?.rail??defaultOverview} today={today} openTasks={()=>select('Tasks')} inert={!!draft||!!preview}/>}
       {home&&<ViewBoundary><Home openTask={!preview&&!draft?openTask:undefined} openCalendar={!preview&&!draft?openCalendar:undefined} saved={layouts} design={preview??active} pick={preview?pick:undefined} selected={target} today={today} draft={draft} adjust={adjust}/></ViewBoundary>}
 

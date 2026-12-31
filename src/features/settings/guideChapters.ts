@@ -5,6 +5,7 @@ export const chapters=[
   ]],
   ['Plan today and work through the backlog',[
     'Pick a day in Today, enter a task and add a time only if it has a deadline. Use Quick add for priority, estimates, tags and subtasks. Open Backlog to find unfinished tasks without a date and tasks carried over from earlier days.',
+    'Today keeps unsaved titles and times together as you change dates. Each area has separate drafts for the day plan and Backlog. Return to the same area to continue typing. Save before closing or reloading the app.',
     'Use Schedule or Reschedule to move a task. A day without a time is a plan. A timed deadline uses the system time zone. Clearing the schedule returns an open task to the backlog. Start a Focus session when you are ready to work.'
   ]],
   ['Tasks, areas and labels',[
