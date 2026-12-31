@@ -1,0 +1,15 @@
+.shell dialog.date-picker {margin:auto;padding:var(--s2);background:var(--panel);color:var(--ink);width:min(23rem,100% - var(--s4))}
+.date-picker .rdp-root {position:relative}
+.date-picker .rdp-month_caption {display:flex;justify-content:center;align-items:center;min-height:var(--s5);font-weight:var(--strong)}
+.date-picker .rdp-nav {position:absolute;inset-inline:0;top:0;display:flex;flex-direction:row;justify-content:space-between;margin:0;padding:0}
+.date-picker .rdp-nav svg {fill:currentColor;width:var(--s2)}
+.date-picker .rdp-month_grid {width:100%;table-layout:fixed}
+.date-picker .rdp-weekday,.date-picker .rdp-outside {color:var(--dim);font-size:var(--caption)}
+.date-picker .rdp-weekday {padding-block:var(--s1)}
+.date-picker .rdp-root button {display:grid;place-items:center;padding:0;margin:auto;width:min(100%,var(--s5));min-height:var(--s5);border-radius:var(--radius-control)}
+.date-picker .rdp-nav button {margin:0}
+.date-picker button:hover,.date-picker .rdp-today button {background:var(--raised);text-decoration:underline}
+.date-picker .rdp-selected button {background:var(--accent);color:var(--on-accent);font-weight:var(--strong)}
+.date-picker .bar {margin-top:var(--s2)}
+.shell .date-picker .bar {flex-wrap:wrap;gap:var(--s1)}
+.shell .date-picker .bar .link {padding-inline:var(--half);min-height:var(--s5)}

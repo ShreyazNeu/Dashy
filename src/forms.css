@@ -1,0 +1,68 @@
+dialog {margin:auto;color:var(--ink);background:var(--panel);width:min(440px,90vw);padding:var(--s3);border:1px solid var(--line);border-radius:var(--radius-card)}
+dialog::backdrop{background:#03081199;backdrop-filter:blur(9px)}
+form,form label{display:grid;gap:var(--s2)}form label{gap:var(--s1)}
+form input,textarea,select,.field{padding:var(--s1);border-radius:var(--radius-control);border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+.bar,.item,.item > label,h2,.add{display:flex;align-items:center;gap:var(--s1)}
+.bar,.item{justify-content:space-between}
+.item{padding:var(--inset) 0;border-bottom:1px solid var(--line)}
+.item > label{cursor:pointer;flex:1;min-width:0;overflow-wrap:anywhere}
+.item > label small{display:block;color:var(--dim);white-space:pre-wrap}
+.item > label > input{accent-color:var(--accent);width:17px;height:17px;flex-shrink:0}
+.item > label > input:checked+span{text-decoration:line-through;color:var(--dim)}
+.edit{color:var(--dim);padding:var(--s1)}
+.danger{color:var(--danger,#f47d86)}
+.add{background:var(--accent);color:var(--bg);font-weight:var(--strong);font-size:var(--body);border-radius:var(--radius-control);padding:var(--s1) var(--inset)}
+.shell .add:hover{color:var(--bg);filter:brightness(1.1)}
+.scroll{max-height:245px;overflow:auto}
+.empty{text-align:center;color:var(--dim);padding:var(--s6) 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+dialog.editor{width:min(640px,94vw);max-height:92vh;padding:0;overflow:auto;overscroll-behavior:contain}
+.editor form{max-height:91vh;grid-template-rows:auto minmax(0,1fr) auto;gap:0;font-size:var(--body)}
+.editor-body{display:grid;gap:var(--s2);overflow:auto;overscroll-behavior:contain;padding:var(--s2) var(--s3)}
+.editor form>.bar,.editor footer{margin:0 var(--s3);padding:var(--s2) 0}
+.editor form>.bar{border-bottom:1px solid var(--line)}
+.editor h2{font-size:var(--subhead);text-transform:none;letter-spacing:var(--tight)}
+.editor section,.steps{display:grid;gap:var(--inset);background:color-mix(in srgb,var(--bg) 52%,transparent);border:1px solid var(--line);padding:var(--inset);border-radius:var(--radius-field)}
+.editor footer{display:flex;align-items:center;gap:var(--s2);border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.editor :is(input:not([type=checkbox],[type=radio]),select,textarea){width:100%;min-width:0;font-size:var(--body);padding:var(--s1) var(--inset)}
+.editor :is(label,fieldset){min-width:0}
+.editor input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.editor .inline-check,.swatches{display:flex;align-items:center;gap:var(--s1)}
+.swatches{height:40px;margin-top:var(--s1)}
+.swatches input{appearance:none;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.swatches input:checked{outline:2px solid var(--ink);outline-offset:2px}
+.steps button:not(:disabled){color:var(--accent)}
+button:disabled{opacity:.42;cursor:default}
+.steps legend{padding:0 var(--s1)}
+.editor input[name=title]{font-size:var(--reading);font-weight:var(--strong)}
+.editor-body :is(input,textarea,select,button){scroll-margin-block:6px}
+
+
+/* The task editor has a scroll body between its fixed heading and safe actions. */
+dialog.editor:has(.editor-body input[name=pinned]) .editor-body {
+  scrollbar-width:thin; scroll-padding-block:12px; padding-block-end:var(--s2);
+}
+dialog.editor:has(.editor-body input[name=pinned]) :is(form > .bar,form > footer) > button {
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--s1);
+  min-block-size:var(--s5); min-inline-size:var(--s5); line-height:var(--leading);
+}
+dialog.editor:has(.editor-body input[name=pinned]) :is(form > .bar,form > footer) > button:not(.add) {
+  padding-inline:var(--s1); border-radius:var(--radius-control);
+}
+dialog.editor:has(.editor-body input[name=pinned]) :is(form > .bar,form > footer) > button:not(.add):hover {
+  background:var(--wash);
+}
+dialog.editor:has(.editor-body input[name=pinned]) form > footer {
+  isolation:isolate; position:relative; flex-wrap:wrap; gap:var(--s1);
+  background:var(--panel); box-shadow:0 -8px 14px color-mix(in srgb,var(--panel) 82%,transparent);
+}
+
+/* Errors stay attached to their input or fixed save controls. */
+.editor .editor-title-field > .field-feedback[data-visible=true] { margin-block-start:var(--s1) }
+.editor .editor-title-field input[aria-invalid=true] { border-color:var(--danger) }
+.editor footer:has(.editor-save-feedback[data-visible=true]) { flex-wrap:wrap }
+.editor footer > .editor-save-feedback { flex:0 0 100%; order:-1 }
+.editor footer > .editor-save-feedback[data-visible=false] { position:absolute; inset:auto; }

@@ -1,0 +1,71 @@
+/* All shells, including user themes, share the same hit area and keyboard treatment. */
+.shell :is(button,summary,input:not(.sr-only),select,textarea,a[href]),
+.native-workspace-recovery button,.native-workspace-opening button {
+  min-block-size:var(--target);min-inline-size:var(--target);scroll-margin-block:var(--s3)
+}
+.shell :is(button,summary,select,label:has(input[type=radio])) {cursor:pointer}
+.shell :is(button,summary) {transition:background-color var(--pace),color var(--pace),box-shadow var(--pace)}
+.shell :is(button,input,textarea,select):disabled {cursor:not-allowed;opacity:.65}
+.shell [aria-busy=true],.shell [aria-busy=true] button {cursor:progress}
+/* A filter would shrink the date button's absolute hit area while pressed. */
+.shell :is(button,summary):enabled:active {background-image:linear-gradient(var(--wash),var(--wash))}
+.shell label:has(>input.sr-only:focus-visible),
+.shell :focus-visible:where(:not(.search-group input)),.native-workspace-recovery button:focus-visible,.native-workspace-opening button:focus-visible {
+  outline:var(--ring) solid var(--focus-outer,var(--snow))!important;
+  outline-offset:var(--ring)!important;
+  box-shadow:0 0 0 var(--half) var(--focus-inner,var(--sky))!important
+}
+.shell :is(.scroll,.day-buttons,.cal-grid,.settings-tabs,.studio) {scroll-padding:var(--s2)}
+.shell :is(.scroll,.day-buttons,.cal-grid,.settings-tabs,.studio) :focus-visible {outline-offset:calc(-1 * var(--half))!important}
+.shell :is(input[type=checkbox],input[type=radio]):not(.sr-only) {flex-shrink:0;accent-color:var(--accent)}
+.shell .swatches {gap:var(--s1);flex-wrap:wrap;height:auto;min-height:var(--s5)}
+.shell .swatches input {padding:0}
+.shell .task-row {--task-check-size:var(--target)}
+.shell .task-row .task-row-mark {margin-block-start:calc(var(--target) / 4)}
+.shell :is(dialog,.studio,.settings,.workspace-actions) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],.sr-only)):enabled {
+  border-color:var(--control-edge)
+}
+.shell :is(dialog,.studio,.settings,.workspace-actions) :is(select,textarea,input):enabled:hover {border-color:var(--ink)}
+.shell :is(.segmented-control,.settings-tabs,.day-buttons,.studio) button[aria-pressed=true]:focus-visible {
+  outline-color:currentColor!important
+}
+.shell :is(input,select,textarea)[aria-invalid=true] {border-color:var(--danger)!important}
+.shell :is(.field-feedback,.cal-error,[role=alert]) {overflow-wrap:anywhere}
+.shell :is(.inline-check,summary) {min-height:var(--s4);align-items:center}
+.shell summary:hover {color:var(--accent)}
+.shell.alpine :is(select,textarea,input:not([type=radio],[type=checkbox],[type=range],[type=color],.sr-only,.day-capture input)) {
+  border:var(--stroke) solid var(--control-edge);border-radius:var(--radius-control);color:var(--ink);
+  background-color:var(--bg);min-height:var(--s5);font-size:var(--font);line-height:var(--lh-body)
+}
+.shell.alpine :is(input,textarea)::placeholder {color:var(--dim);opacity:1}
+.shell.alpine :is(input,select,textarea):enabled:hover {border-color:var(--ink)}
+.shell.alpine :is(.control,.mini-action,.cal-action,.add,.tabs button) {
+  border-radius:var(--radius-field);min-height:var(--s5);font-size:var(--font);line-height:var(--lh-body);
+  padding-inline:var(--s2);gap:var(--s1);border:var(--stroke) solid var(--control-edge)
+}
+.shell.alpine :is(.control,.mini-action,.cal-action,.tabs button,.edit,.pin):enabled:hover {
+  background-color:var(--raised);color:var(--accent);border-color:var(--accent)
+}
+.shell.alpine :is(.add,.tabs button[aria-pressed=true],.cal-shortcuts button[aria-pressed=true]) {
+  color:var(--on-accent);background:var(--accent);border-color:var(--accent);font-weight:var(--strong)
+}
+.shell.alpine :is(.add,.tabs button[aria-pressed=true]):enabled:hover {background:var(--ink);color:var(--bg)}
+.shell.alpine :is(.bar,.item,.day-tools,.day-bar nav,.tabs,.editor) button svg {flex-shrink:0;stroke-width:1.75}
+.shell.alpine :is(h2,h3,legend) {line-height:var(--lh-reading);text-transform:none;letter-spacing:normal}
+.shell.alpine h2 {font-size:var(--reading);font-weight:var(--strong)}
+.shell.alpine small {font-size:var(--caption);line-height:var(--lh-small)}
+@media(forced-colors:active){
+  .shell :is(button,select,input,textarea) {border:var(--stroke) solid ButtonText}
+  .shell :is(svg.lucide,.day-brand svg) {color:CanvasText}
+  .shell :is(.timer-ring,.meter) {--track:GrayText;--accent:Highlight;--glow:none}
+  .shell .daily-week button[data-scheduled=true]::after {background:ButtonText;forced-color-adjust:none}
+  .shell .wallpaper,.shell::before {display:none}
+  .shell :is(.day-glass,[data-slot=card],dialog) {border-color:CanvasText}
+  .shell :is([aria-pressed=true],[aria-current=page],[aria-selected=true],input:checked) {outline:var(--ring) solid Highlight}
+  .shell :is(button,input,select,textarea,a,summary,[tabindex]):focus-visible {outline-color:Highlight!important;outline-style:dashed!important}
+}
+@media(prefers-reduced-motion:reduce){.shell * {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.due-control {display:flex;align-items:center;gap:var(--half)}
+.due-control input {flex:1;min-width:0}
+.due-control button {display:grid;place-items:center;min-width:var(--s5);min-height:var(--s5);color:var(--accent);background:var(--wash);border-radius:var(--radius-control)}

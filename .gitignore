@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-desktop/
+src-tauri/target/
+src-tauri/gen/
+work/
+*.local
+.env*
+*.db
+*.sqlite*
+*.log
+*.pfx
+*.pem
+*.key

@@ -1,0 +1,43 @@
+.picker > .picker-content {
+  display: grid;
+  gap: var(--inset);
+}
+
+.picker > .picker-content > .empty {
+  margin: 0;
+  padding: var(--s2) var(--inset);
+}
+
+.picker-list > .item {
+  padding-block: var(--s1);
+}
+
+.picker-list > .item:first-child {
+  padding-top: 0;
+}
+
+.picker-list > .item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.picker-actions {
+  display: flex;
+  padding-top: var(--inset);
+  border-top: 1px solid var(--line);
+}
+
+/* Keep the query and batch action in view while results can scroll independently. */
+.picker-list.search-results {
+  max-block-size:min(47dvh,26rem);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:var(--half);
+}
+.search-results .item button {
+  min-inline-size:0;
+  max-inline-size:100%;
+  overflow-wrap:anywhere;
+  text-align:start;
+}

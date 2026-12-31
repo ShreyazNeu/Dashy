@@ -1,0 +1,141 @@
+.board {
+  --numbers: "JetBrains Mono", Consolas, monospace;
+  --warm: #fbbf77;
+  --cool: #a9bbff;
+}
+.light .board {
+  --warm: #944111;
+  --cool: #464897;
+}
+.board .focus-panel {
+  background: color-mix(in srgb,var(--accent) 4%,var(--panel));
+  border-color: color-mix(in srgb,var(--accent) 20%,var(--panel));
+}
+.board .focus-panel h2 { font-size: calc(var(--font) + 4px) }
+.focus-stats {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--s1);
+  margin-top: var(--s2);
+}
+.focus-stats div {
+  --tone: var(--accent);
+  background: color-mix(in srgb,var(--tone) 10%,var(--panel));
+  padding: var(--s1) var(--inset);
+  border-radius: min(10px,var(--round));
+  overflow-wrap: anywhere;
+}
+.focus-stats div:nth-child(2) { --tone: var(--cool) }
+.focus-stats div:last-child { --tone: var(--warm) }
+.focus-stats dt { font-size: var(--caption); color: var(--ink) }
+.focus-stats dd {
+  color: var(--tone);
+  font: 600 clamp(18px,5cqi,26px)/1.2 var(--numbers);
+  margin-top: var(--half);
+}
+.focus-list > .item {
+  margin: var(--s1) 0;
+  padding: var(--s1) var(--s1);
+  border: 0;
+  border-inline-start: 3px solid var(--accent);
+  flex-wrap: wrap;
+}
+.focus-list > .item label { flex: 1; min-width: min(100%,100px) }
+.board .blank {
+  min-height: 80px;
+  padding: var(--s1);
+}
+.focus-panel .blank { background: transparent; margin: var(--half) 0 }
+.board .timer b, .board .metric { font-family: var(--numbers); font-style: normal }
+.board .timer b { font-size: var(--subhead) }
+.timer .ml-auto {
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: var(--pill);
+  padding: var(--s1) var(--inset);
+}
+.board .timer button:last-child { padding: var(--s1) }
+.board .metric { font-size: var(--time-size); letter-spacing: var(--tight) }
+.board .metric span { font: 500 14px/1.3 "Segoe UI",sans-serif }
+.board .columns { gap: var(--half) }
+.columns b { display: block; min-height: 17px; font: 12px var(--numbers); color: var(--ink) }
+.board .columns span { height: 54px; background: var(--dot); border-radius: var(--radius-control) }
+.board .columns i { background: var(--accent); border-radius: var(--radius-control) }
+.board .columns > div { font-size: var(--caption) }
+.columns [aria-current] { color: var(--accent); font-weight: var(--bold) }
+.columns [aria-current] span { outline: 1px solid var(--accent); outline-offset: 2px }
+.deadlines .deadline-row {
+  display: grid;
+  grid-template-columns: minmax(74px,26%) 10px minmax(0,1fr);
+  gap: var(--s1);
+  border: 0;
+  position: relative;
+}
+.deadline-row i {
+  background: var(--accent);
+  border-radius: 50%;
+  height: 10px;
+  box-shadow: 0 0 0 4px var(--raised);
+  z-index: 1;
+}
+.deadline-row:not(:last-child) i::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 9px);
+  height: calc(100% - 18px);
+  margin-left: var(--half);
+  border-left: 1px solid var(--line);
+}
+.deadline-row > .launch { background: var(--raised); padding: var(--s1); border-radius: min(var(--round),10px) }
+.deadline-row > .launch:hover { color: var(--accent) }
+.deadline-row .today { color: var(--warm) }
+.late-link { color: var(--danger); font-size: var(--body); padding: var(--s1) 0 }
+.board :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+@container (max-width: 370px) {
+  .focus-stats div { padding: var(--s1) var(--s1) }
+  .focus-stats { gap: var(--half) }
+  .timer .ml-auto { padding: var(--s1) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .timer-ring circle { transition: stroke-dashoffset 350ms linear }
+}
+
+/* A shared tone ramp lets activity cells and their key use the very same colors. */
+.history-map :is(.heat,.heat-key) i {
+  --activity-tone:0%; background-color:color-mix(in srgb,var(--accent) var(--activity-tone),var(--dot));
+}
+.history-map :is(.heat,.heat-key) i[data-level="1"] { --activity-tone:36% }
+.history-map :is(.heat,.heat-key) i[data-level="2"] { --activity-tone:57% }
+.history-map :is(.heat,.heat-key) i[data-level="3"] { --activity-tone:77% }
+.history-map :is(.heat,.heat-key) i[data-level="4"] { --activity-tone:100% }
+.history-map .heat i[data-today] { outline:1px solid var(--dim); outline-offset:1px }
+.history-map .heat i:hover { box-shadow:inset 0 0 0 1px var(--ink) }
+.history-map .heat-key { display:inline-flex; align-items:center; flex-wrap:wrap; gap:var(--half); white-space:nowrap }
+.history-map .heat-key i { width:9px; height:9px; margin:0; border-radius:var(--half) }
+.goal .track i { width:100%; transform-origin:left }
+.goal .track:dir(rtl) i { transform-origin:right }
+.goal .columns i { transform-origin:bottom }
+.progress .meter svg {
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,color-mix(in srgb,var(--accent) 6%,transparent),transparent 88%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .shell:not([data-intensity=Off]) .history-map .heat i { transition:background-color .16s ease-out }
+  .shell:not([data-intensity=Off]) .history-map .heat i[data-recent]:not([data-level="0"]) {
+    animation:activity-recent-in .22s ease-out;
+  }
+  .shell:not([data-intensity=Off]) .progress .meter-sweep {
+    transition:stroke-dashoffset 520ms cubic-bezier(.333,.667,.667,1),opacity .25s ease-out;
+  }
+  .shell:not([data-intensity=Off]) .goal :is(.track,.columns) i {
+    transition:transform 520ms cubic-bezier(.333,.667,.667,1);
+  }
+}
+@keyframes activity-recent-in { from { opacity:.54 } }
+
+.tile .progress .meter {width:clamp(7rem,48cqi,10rem);max-width:100%}
+.progress .readout>.bar {flex-wrap:nowrap}
+.progress .progress-totals {width:100%;justify-content:center;flex-wrap:wrap;gap:var(--s1)}
+.progress-totals div {padding:var(--half) var(--s1);border-radius:var(--radius-control);background:var(--wash)}
+.progress-totals dd {font-size:var(--font);color:var(--ink)}
+.progress .switches select {max-width:100%}

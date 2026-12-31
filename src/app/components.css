@@ -1,0 +1,109 @@
+.shell.alpine main [data-slot=card]:not(dialog *) {
+  min-width:0;background:var(--panel-fill);border:var(--stroke) solid var(--line);
+  padding:var(--pad);border-radius:var(--round);box-shadow:var(--rim)
+}
+.shell.alpine :is(.item,.bar,.pair,.editor-body,.settings,.task-space,.charts,.kanban,.cal-side,.calendar-page,.history-controls,.history-overview) {gap:var(--s2);min-inline-size:0}
+.shell.alpine :is(.task-row,.cal-entry,.history-day,.detail,.item,.bar,.settings,.kanban) {overflow-wrap:anywhere}
+.shell.alpine :is(.blank,.empty,.cal-empty,.task-list-empty,.history-state) {
+  color:var(--dim);background:var(--tint);padding:var(--s3);border-radius:var(--radius-field);
+  font-size:var(--font);line-height:var(--lh-body)
+}
+.shell.alpine :is(.history-stats>div,.history-day,.kanban button,.cal-entry,.task-row) {
+  padding-block:var(--s2);border-color:var(--line)
+}
+.shell.alpine :is(.history-stats,.kanban,.cal-agenda,.cal-inbox,.tabs,.cal-shortcuts) {gap:var(--s1)}
+.shell.alpine .segmented-control {--segment-pad:var(--half);--segment-gap:var(--half);--segment-min:var(--s4);border-radius:var(--radius-field)}
+.shell.alpine .segmented-control button {font-size:var(--font);line-height:var(--lh-body)}
+.shell.alpine .segmented-control::before {border-radius:var(--radius-control)}
+.shell dialog:not(.zoom) {
+  border-radius:var(--radius-card);border:var(--stroke) solid var(--line);box-shadow:var(--rim);
+  max-inline-size:calc(100% - var(--s4));max-block-size:calc(100dvh - var(--s4));overscroll-behavior:contain
+}
+.shell dialog:not(.editor,.zoom) {padding:var(--pad)}
+.shell dialog::backdrop {background:var(--dialog-shade);backdrop-filter:blur(var(--s1))}
+.shell .editor form {max-height:calc(100dvh - var(--s5));font-size:var(--font);line-height:var(--lh-body)}
+.shell .editor form>.bar,.shell .editor footer {margin:0 var(--pad);padding:var(--s2) 0;gap:var(--s1);flex-wrap:wrap}
+.shell .editor form>.bar h2 {font-size:var(--subhead);letter-spacing:var(--tight);line-height:var(--lh-title)}
+.shell .editor-body {padding:var(--s2) var(--pad);scroll-padding:var(--s2);min-height:0}
+.shell .editor :is(section,.steps) {gap:var(--s2);padding:var(--s2);border-radius:var(--radius-field);min-inline-size:0}
+.shell .editor :is(.inline-check,label) {gap:var(--s1)}
+.shell .task-extras>summary {cursor:pointer;color:var(--accent);padding-block:var(--s1)}
+.shell .task-extras>div {display:grid;gap:var(--s2);margin-top:var(--s1)}
+.shell .editor footer button {min-height:var(--s5);padding-inline:var(--s1)}
+.shell .editor footer .add {padding-inline:var(--s2)}
+.shell .editor :is(input,textarea,select):not([type=checkbox],[type=radio]) {max-inline-size:100%;min-inline-size:0}
+.shell.alpine :is(.cal-notice,.day-notice,.field-feedback:not(:empty)) {
+  padding:var(--s1) var(--s2);background:var(--raised);border-radius:var(--radius-control);
+  border-inline-start:var(--half) solid currentColor;overflow-wrap:anywhere
+}
+.shell .picker .bar input {min-inline-size:0}
+.shell.alpine .cal-grid {gap:var(--s1)}
+.shell.alpine .cal-grid .cal-day {padding:var(--s1);border-radius:var(--radius-control)}
+.shell.alpine .cal-grid .cal-day[data-selected=true] {box-shadow:inset 0 0 0 var(--stroke) var(--accent)}
+.shell.alpine .cal-grid strong {line-height:var(--lh-reading);width:var(--s3)}
+@media(max-width:650px) {
+  .shell.alpine {--pad:var(--s2)}
+  .shell.alpine .cal-grid {gap:var(--half)}
+  .shell.alpine .cal-grid .cal-day {padding:var(--half) 0}
+  .shell.alpine .cal-day-select strong {margin:auto}
+  .shell .editor :is(section,.steps) {padding:var(--s1)}
+  .shell .editor .pair {grid-template-columns:minmax(0,1fr)}
+  .shell .editor footer button {padding-inline:var(--half)}
+  .shell .editor footer .add {padding-inline:var(--s1)}
+  .shell.alpine .tabs button {padding-inline:var(--s1)}
+  .shell .editor :is(.bar,footer) {gap:var(--half)}
+  .shell.alpine .bar {flex-wrap:wrap}
+}
+.shell.alpine .tasks .task-row {padding:var(--s1);--task-check-gap:var(--inset)}
+.shell.alpine .task-space .detail {--task-action-size:var(--s5)}
+.shell.alpine .task-row .task-row-title {line-height:var(--lh-reading);padding-block:var(--half)}
+.shell.alpine .task-row .item {gap:var(--half)}
+.shell.alpine .task-row .task-row-meta {margin-block:var(--half)}
+.shell.alpine .task-row .row-actions {gap:var(--s1)}
+.shell.alpine .task-row .row-actions select {min-height:var(--s4)}
+.shell.alpine .task-row .task-date-link time {font:inherit;letter-spacing:normal}
+.shell.alpine .cal-entry {padding-block:var(--s1);gap:var(--s1)}
+.shell.alpine .cal-entry .cal-action {padding-inline:var(--s1)}
+.shell.alpine .cal-entry>.launch {line-height:var(--lh-body)}
+.shell.alpine .cal-entry>.launch small {margin-bottom:var(--half)}
+.shell.alpine .day-tools>.control.search {border:0;border-radius:var(--pill);padding:0}
+.shell.alpine .day-tools>button {border:var(--stroke) solid var(--line)}
+.shell.alpine .day-tools>button[aria-current] {outline:var(--stroke) solid var(--accent)}
+.shell.alpine .daily-area .task-choice select {border-radius:var(--pill)}
+.shell.alpine .task-choice select {border-color:var(--control-edge)}
+.shell.alpine .history-timeline-title h3,.shell.alpine .history-day h4 {line-height:var(--lh-reading)}
+.shell.alpine .history-stats dd {line-height:var(--s5)}
+.shell .studio>.bar,.shell .studio>fieldset {padding:var(--s2);gap:var(--s2)}
+/* Start the scrollport flush with the sticky section bar. */
+.shell .studio>fieldset {padding-block-start:0}
+.shell .studio>fieldset>.studio-row:first-child {margin-block-start:var(--s2)}
+.shell .studio-footer {gap:var(--s1)}
+.shell[data-alpine] .wallpaper {background:transparent}
+.shell[data-alpine] .day-buttons button {font-size:var(--caption)}
+.shell[data-alpine] .day-buttons {gap:var(--half)}
+@media(max-width:560px){
+  .shell[data-alpine] .day-strip-card {padding-inline:var(--s1)}
+  .shell[data-alpine] .day-buttons {gap:0}
+  .shell[data-alpine] .focus-stats {grid-template-columns:1fr;gap:var(--half)}
+  .shell[data-alpine] .focus-stats div {display:flex;justify-content:space-between;align-items:center}
+  .shell.alpine .cal-entry {flex-wrap:wrap}
+  .shell.alpine .cal-entry .launch {flex-basis:65%}
+  .shell.alpine .cal-entry .cal-action {margin-left:auto}
+}
+
+/* Input Group keeps one boundary and one focus indicator around the editable field. */
+.shell.alpine .search-group {
+  display:flex;align-items:center;gap:var(--s1);min-height:var(--s6);padding:0 var(--inset);
+  background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--dim);
+  border:var(--stroke) solid var(--control-edge);border-radius:var(--radius-field)
+}
+.shell.alpine .search-group input[type=search] {
+  flex:1;min-width:0;width:0;padding:0;min-height:var(--s5);border:none;background:transparent;
+  color:var(--ink);box-shadow:none;outline:none;font:inherit;text-align:start
+}
+.shell .history-search.search-group {flex-basis:calc(4 * var(--s10))}
+.shell .search-group input::placeholder {text-align:center;color:var(--dim);opacity:1}
+.shell .search-group:has(input:focus-visible) {border-color:transparent;outline:var(--ring) solid var(--focus-outer);outline-offset:var(--ring)}
+.shell .search-group button,.shell .search-group .search-spacer {flex:none;display:grid;place-items:center;width:var(--s4);height:var(--s4)}
+.search-group>svg {margin-inline:var(--s1)}
+.search-group input::-webkit-search-cancel-button {display:none}

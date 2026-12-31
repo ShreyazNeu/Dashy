@@ -1,0 +1,146 @@
+.visual-options { display:grid; gap:var(--s1); min-width:0 }
+.visual-options > strong { color:var(--ink); font-size:var(--caption); font-weight:var(--strong) }
+.appearance .visual-options { margin-block:var(--s2) }
+.visual-option-grid {
+  --option-columns:3; display:grid; grid-template-columns:repeat(var(--option-columns),minmax(0,1fr)); gap:var(--s1);
+}
+.visual-options[data-columns="2"] .visual-option-grid { --option-columns:2 }
+.visual-options[data-columns="4"] .visual-option-grid { --option-columns:4 }
+.visual-option-grid button {
+  position:relative; display:grid; justify-items:stretch; align-content:start; gap:var(--half); min-width:0;
+  min-height:46px; padding:var(--s1); border:1px solid var(--line); border-radius:var(--radius-field);
+  background:var(--bg); color:var(--dim); text-align:center; font-size:var(--caption); line-height:var(--leading);
+}
+.visual-option-grid button:is(:hover,[aria-pressed=true]) { color:var(--ink); background:var(--wash); border-color:var(--accent) }
+.visual-option-grid button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--accent) }
+.visual-option-grid button:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.visual-option-label { display:block; min-width:0; overflow-wrap:anywhere; padding:var(--half) }
+.visual-option-art {
+  display:grid; place-items:center; width:100%; min-height:23px; overflow:hidden;
+  border-radius:var(--radius-control); color:var(--accent);
+}
+.visual-option-check {
+  position:absolute; inset-block-start:5px; inset-inline-end:5px; width:15px; height:15px; padding:var(--half);
+  border-radius:50%; background:var(--accent); color:var(--bg);
+}
+.visual-option-art .visual-tint {
+  display:block; inline-size:22px; block-size:22px; border-radius:50%;
+  background:var(--sample); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 27%,transparent);
+}
+.visual-options[data-kind=accent] .visual-option-art { min-height:25px }
+.visual-option-art .visual-scene,.visual-option-art .surface-demo {
+  inline-size:100%; block-size:28px; border-radius:var(--radius-control); border:1px solid var(--line);
+}
+.visual-option-art .visual-scene { display:grid; place-items:center; background:var(--raised); color:var(--ink) }
+.surface-demo { display:grid; place-items:center; background:linear-gradient(120deg,var(--accent),var(--raised)) }
+.surface-demo::before {
+  content:""; width:58%; height:68%; border:1px solid color-mix(in srgb,var(--ink) 21%,transparent); border-radius:var(--half);
+  box-shadow:0 3px 7px #0003; background:var(--panel);
+}
+.surface-demo[data-surface=Frosted]::before { background:color-mix(in srgb,var(--panel) 83%,transparent) }
+.surface-demo[data-surface=Glass]::before { background:color-mix(in srgb,var(--panel) 47%,transparent) }
+/* Keep the two mode previews quiet: current theme tones, distinct canvas and surfaces. */
+.visual-option-art .mode-window {
+  --mode-dark:var(--bg); --mode-light:var(--ink);
+  --mode-canvas:var(--mode-dark); --mode-contrast:var(--mode-light);
+  --mode-line:color-mix(in oklab,var(--mode-contrast) 24%,var(--mode-canvas));
+  display:grid; grid-template-columns:18px minmax(0,.65fr) minmax(0,1.35fr);
+  align-items:center; gap:var(--half); padding-inline:var(--s1);
+  width:100%; height:38px; border:1px solid var(--mode-line); border-radius:var(--radius-control);
+  background:var(--mode-canvas); color:var(--mode-contrast);
+}
+.shell.light .mode-window { --mode-dark:var(--ink); --mode-light:var(--panel) }
+.visual-option-art .mode-window[data-mode=light] {
+  --mode-canvas:var(--mode-light); --mode-contrast:var(--mode-dark);
+}
+.mode-window i {
+  position:relative; display:block; height:23px; min-width:0;
+  border:1px solid var(--mode-line); border-radius:var(--half);
+  background:color-mix(in oklab,var(--mode-contrast) 12%,var(--mode-canvas));
+}
+.mode-window i:last-child { background:color-mix(in oklab,var(--mode-contrast) 18%,var(--mode-canvas)) }
+.mode-window i::before {
+  content:""; position:absolute; inset:4px 3px auto; width:44%; height:2px; border-radius:var(--half);
+  background:color-mix(in oklab,var(--mode-contrast) 44%,var(--mode-canvas));
+  box-shadow:0 5px 0 -0.25px var(--mode-line);
+}
+.studio-finish-preview {
+  isolation:isolate; position:relative; display:grid; gap:var(--s1); min-height:72px; padding:var(--s1);
+  overflow:hidden; border:1px solid var(--line); border-radius:min(15px,var(--f-radius));
+  background:var(--bg); color:var(--f-ink);
+}
+.studio-finish-preview::before,.studio-finish-preview .finish-preview-photo {
+  content:""; position:absolute; inset:0; z-index:-1; background:var(--finish);
+}
+.studio-finish-preview .finish-preview-photo { z-index:-2; background: center / cover no-repeat }
+.studio-finish-preview > span { font-size:var(--caption); font-weight:var(--bold); overflow-wrap:anywhere }
+.studio-finish-preview > small { color:var(--f-ink); font-size:var(--caption) }
+.finish-preview-bars { display:flex; align-items:end; gap:var(--half); height:19px; color:var(--f-accent) }
+.finish-preview-bars i { width:12%; min-width:9px; height:50%; border-radius:var(--half); background:currentColor }
+.finish-preview-bars i:nth-child(2) { height:94%; opacity:.72 }
+.finish-preview-bars i:nth-child(3) { height:69%; opacity:.5 }
+@media(forced-colors:active) {
+  .visual-option-grid button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-2px }
+  .visual-option-check { color:Highlight }
+}
+
+.visual-settings .visual-options {
+  align-content:start; gap:var(--s1); min-width:0; padding:var(--s1);
+  border:1px solid var(--settings-border,var(--line)); border-radius:var(--radius-field); background:var(--settings-surface,var(--panel));
+}
+.visual-settings .visual-option-grid { grid-auto-rows:1fr; gap:var(--s1) }
+.visual-settings .visual-option-grid button {
+  min-height:53px; padding:var(--s1); border-color:var(--settings-border,var(--line));
+  background:var(--settings-option,var(--bg)); align-content:center;
+}
+.visual-settings .visual-option-grid button:is(:hover,[aria-pressed=true]) { border-color:var(--accent); background:var(--wash) }
+.visual-settings .visual-option-grid button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--settings-active,var(--accent)) }
+.visual-settings .visual-option-label { min-height:16px; line-height:var(--leading) }
+
+/* Give artwork captions their own local type style; leave the workspace body font alone. */
+:is(.appearance,.appearance-detail,.studio) {
+  --appearance-label-font:"Bahnschrift","Segoe UI",system-ui,sans-serif;
+}
+:is(.appearance,.appearance-detail,.studio) .visual-option-label,
+.appearance .looks button,
+.studio .samples button,
+.studio .colors label {
+  font-family:var(--appearance-label-font);
+  font-size:var(--text-support);
+  font-weight:var(--strong);
+  color:var(--ink);
+  line-height:var(--leading);
+  overflow-wrap:anywhere;
+}
+.appearance > small,
+.studio .studio-panel-content > small {
+  font-family:var(--appearance-label-font);
+  font-size:var(--text-support);
+  font-weight:var(--medium);
+  line-height:var(--leading);
+  color:var(--dim);
+}
+/* Style the native file text and its button, not the wallpaper label above it. */
+:is(.appearance .photo,.studio) input[type=file] {
+  font:500 var(--text-support)/1.4 var(--appearance-label-font);
+  color:var(--dim);
+  max-inline-size:100%;
+}
+.shell input[type=file]::file-selector-button {
+  font:inherit;font-weight:var(--strong);color:var(--on-accent);background:var(--accent);
+  border:0;border-radius:var(--radius-control);padding:var(--s1) var(--s2);margin-inline-end:var(--s1);cursor:pointer;
+}
+
+.studio-palette { display:grid; gap:var(--s1); min-width:0; container-type:inline-size }
+.studio-palette .colors { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start }
+.studio-palette .colors>div { display:grid; gap:var(--half); min-width:0 }
+.studio-palette .colors button {
+  user-select:text; font-size:var(--caption); padding:var(--half) 0; color:var(--ink);
+  border-radius:var(--radius-control); font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+.studio-contrast { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1); justify-content:space-between }
+.studio-contrast small { color:var(--dim); line-height:var(--leading) }
+.studio-contrast>strong { color:var(--danger) }
+@container (max-width:19rem) {
+  .studio-palette .colors { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}

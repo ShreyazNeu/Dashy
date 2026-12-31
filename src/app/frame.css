@@ -1,0 +1,115 @@
+.shell.alpine main {min-inline-size:0}
+.workspace-heading {flex-wrap:wrap;justify-content:space-between}
+.workspace-title {min-inline-size:0;overflow-wrap:anywhere}
+.workspace-title:has(>.sr-only:only-child) {position:absolute}
+.alpine .workspace-heading .toolbar {margin:0;min-inline-size:0}
+.workspace-heading .adjusting {order:-1;flex-basis:100%}
+.alpine[data-page] .workspace-actions {display:flex;margin-inline-start:auto;max-width:100%}
+.alpine[data-page] .workspace-context {display:flex;min-inline-size:0;flex:0 1 auto;flex-wrap:nowrap}
+.alpine[data-page] .workspace-context .task-choice {min-inline-size:0;flex:1 1 auto;max-inline-size:calc(2 * var(--s10))}
+@media(max-width:560px){
+  .alpine[data-page] .workspace-actions:has(.task-choice) {flex-basis:100%}
+  .alpine[data-page] .workspace-actions .workspace-context:has(.task-choice) {flex:1 1 var(--s10)}
+  .alpine[data-page] .workspace-actions .task-choice {max-inline-size:none}
+}
+.alpine .day-tools button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+.shell.alpine .workspace-actions {--action-height:var(--s5);--action-radius:var(--radius-field)}
+.shell .studio :is(.studio-footer,.studio-row) {gap:var(--s1)}
+.shell .studio-footer {padding:var(--s2)}
+.shell .studio {scroll-padding-block:var(--s8)}
+.alpine .day-bar {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:relative;gap:var(--s2)}
+@media(min-width:891px) and (min-height:480px){
+  .alpine[data-page=Home][data-desktop=true] .day-bar {
+    position:sticky;top:var(--s3);z-index:3;background:var(--panel);border-radius:var(--radius-card);
+    box-shadow:0 0 0 var(--s1) var(--panel)
+  }
+  html:has(.alpine[data-page=Home][data-desktop=true]) {scroll-padding-top:var(--s10)}
+}
+.day-brand,.alpine .day-bar nav,.day-bar nav button,.day-tools,.day-tools>button,.day-intro p,.day-head,.day-capture,.day-list li,.day-list .launch {display:flex;align-items:center}
+.day-brand {gap:var(--s1);font-weight:var(--strong);font-size:var(--s3);letter-spacing:var(--tight);min-width:0}
+.day-brand span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.day-brand svg {color:var(--accent);flex:none}
+.alpine .day-bar nav {flex-direction:row;padding:var(--half);gap:var(--half);margin:0;border-radius:var(--pill)}
+.alpine .day-bar nav button {margin:0;gap:var(--s1);border-radius:var(--pill);padding:var(--s1) var(--s2);color:var(--dim);font-size:var(--font);line-height:var(--lh-reading);box-shadow:none}
+.alpine .day-bar nav button[aria-current],.alpine .day-bar nav button:hover,.alpine .day-tools>button:hover,.day-head button:hover,.daily-week button:hover {
+  background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 var(--stroke) var(--control-edge)
+}
+.alpine .day-bar nav button[aria-current] svg,.alpine .day-tools button[aria-current] {color:var(--accent)}
+.day-tools {justify-content:flex-end;gap:var(--half)}
+.alpine .day-tools>button,.day-head button,.day-capture button {
+  justify-content:center;display:inline-flex;align-items:center;border-radius:var(--pill);
+  width:var(--s5);height:var(--s5);min-height:var(--target);color:var(--ink);border:none;background:var(--shade);padding:0;flex:none
+}
+.alpine .day-tools .search svg {width:var(--lh-body);height:var(--lh-body)}
+.day-tools .search :is(span,kbd) {display:none}
+.alpine .day-tools>.launch {width:auto;padding:0 var(--s2);gap:var(--s1);border-radius:var(--pill);background:var(--ink);color:var(--bg);margin-left:var(--s1);font-weight:var(--strong)}
+.alpine .day-tools>.launch:hover {background:var(--accent);color:var(--on-accent)}
+.daily-area {display:flex;align-items:center;gap:var(--half);position:absolute;right:0;top:calc(100% + var(--s4));max-width:45%;z-index:1}
+.shell.alpine .daily-area select {border-radius:var(--pill);background-color:var(--shade)}
+.alpine .day-intro {margin:var(--s10) 0 clamp(var(--s5),10vh,calc(2 * var(--s10)));text-shadow:0 var(--ring) var(--s2) var(--bg)}
+.alpine:not([data-page=Today]) header {margin:var(--s4) 0 var(--s3);min-height:var(--s5)}
+.alpine header h1 {font-size:var(--heading);letter-spacing:var(--tight);line-height:var(--s5);font-weight:var(--medium)}
+.day-note {margin-bottom:var(--s2);color:var(--dim);background:var(--shade);border-radius:var(--radius-field);padding:var(--s2)}
+.day-note button,.day-more {color:var(--accent)}
+.alpine .settings-tabs button {border-radius:var(--radius-field)}
+.alpine .settings-tabs button[aria-pressed=true] {background:var(--raised);border-color:var(--accent);box-shadow:none}
+@media(max-height:800px){.alpine .day-intro {margin:var(--s6) 0}}
+@media(max-width:1050px){
+  .alpine .day-bar nav button {padding:var(--s1)}
+  .day-tools>.launch span {position:absolute;width:var(--stroke);height:var(--stroke);clip-path:inset(50%);overflow:hidden}
+  .alpine .day-tools>.launch {padding:0;width:var(--s5)}
+}
+@media(max-width:890px){
+  .alpine .day-bar {grid-template-columns:minmax(0,1fr) auto;gap:var(--s1)}
+  .alpine .day-bar nav {grid-area:2/1/3/3;justify-content:space-evenly}
+  .alpine .day-intro {margin:var(--s8) 0 var(--s4)}
+  .alpine .daily-area {top:calc(100% + var(--s2))}
+  .alpine:not([data-page=Today]) header {margin:var(--s2) 0}
+}
+@media(max-width:560px){
+  .alpine main {padding-top:var(--s2)}
+  .alpine .day-bar nav button {flex-direction:column;gap:var(--half);padding:var(--s1) 0;flex:1;font-size:var(--caption);line-height:var(--lh-small)}
+  .day-tools {gap:0}
+}
+
+.alpine[data-daylight] .day-intro {text-shadow:none}
+.shell .overview-options {padding:var(--s1);border-radius:var(--radius-field);background:var(--raised)}
+.overview-options :is(summary,label) {min-height:var(--s5);display:flex;gap:var(--s1);align-items:center}
+.overview-options summary::after {content:'+';margin-inline-start:auto}
+.overview-options[open] summary::after {content:'−'}
+.shell .studio :is(input:not([type=color],[type=range],[type=checkbox]),select) {background:var(--raised);color:var(--ink)}
+.shell .studio :is(.studio-footer,.studio-panel-content) {background:var(--panel)}
+
+.overview-switch {display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.shell .studio .overview-switch button {position:relative;padding:0;flex:none;border-radius:var(--pill);background:var(--control-edge)}
+.shell .studio .overview-switch button[aria-checked=true] {background:var(--accent)}
+.overview-switch button span {position:absolute;background:var(--panel);border-radius:var(--pill)}
+.overview-switch button[aria-checked=true] span {background:var(--on-accent)}
+@media(prefers-reduced-motion:no-preference){
+  .shell:not([data-intensity=Off]) .overview-switch button span {transition:transform 260ms cubic-bezier(.34,1.36,.64,1),width 180ms cubic-bezier(.16,1,.3,1)}
+}
+
+.daily-area .task-choice {min-width:0}
+.daily-area>button {flex:none;min-height:var(--s5);border-radius:var(--pill);padding-inline:var(--s1)}
+.shell[data-daylight] :is(.visual-scene,.scenes span)[data-scene=Plain] {background:url('/bachalpsee.webp') center/cover}
+.shell[data-scenery] :is(.visual-scene,.scenes span)[data-scene=Plain] {background:var(--scenery) center/cover}
+
+.studio-panel-content {display:grid;align-content:start;gap:var(--inset);min-width:0}
+.shell.alpine[data-page=Home] .workspace-heading {gap:var(--s4);justify-content:space-between;flex-wrap:wrap}
+.workspace-title .eyebrow {margin-block-start:var(--s1)}
+.shell.alpine[data-page=Settings] :is([data-slot=card],.settings-tabs,.settings-tabs button,.setting-option,.visual-option-grid button) {box-shadow:none}
+.shell input[type=file] {min-width:0;max-width:100%;padding:var(--half)}
+.shell input[type=file]:hover::file-selector-button {text-decoration:underline}
+@media(prefers-reduced-motion:no-preference) {
+  .shell:not([data-intensity=Off]) :is(.workspace-heading,.day-intro,.settings-visual-heading,.date-picker[open]) {animation:enter-view 180ms ease-out}
+  .shell:not([data-intensity=Off]) .day-bar nav button {transition:background-color 160ms ease-out,color 160ms ease-out}
+}
+@keyframes enter-view {from {opacity:0;translate:0 var(--half)}}
+
+.shell dialog.action-dialog {margin:auto;width:min(100% - var(--s4),26rem);background:var(--panel);color:var(--ink);padding:var(--s3);border-radius:var(--round);overflow-wrap:anywhere}
+.action-dialog :is(label,.bar,p) {margin-top:var(--s2)}
+.action-dialog .bar {justify-content:flex-end;flex-wrap:wrap}
+.shell .task-row .row-delete {display:grid;place-items:center;min-width:var(--s4);min-height:var(--s4)}
+.task-row[data-active=true] .row-actions button {text-decoration:underline;font-weight:var(--strong)}
+.shell #task-detail:focus-within {border-color:var(--accent)}
+.shell .action-dialog .danger {padding:var(--s1) var(--s2);border:var(--stroke) solid currentColor;border-radius:var(--radius-control)}

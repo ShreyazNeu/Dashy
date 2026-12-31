@@ -1,0 +1,54 @@
+.focus-next {
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:var(--s1);
+  min-block-size:52px;
+  inline-size:100%;
+  margin-block:var(--s1) 0;
+  padding:var(--s1) var(--s1);
+  border:1px solid var(--line);
+  border-inline-start:2px solid var(--accent);
+  border-radius:min(var(--round),10px);
+  background:color-mix(in srgb,var(--ink) 4%,var(--panel));
+  color:var(--ink);
+  text-align:start;
+  transition:none;
+}
+button.focus-next:hover,button.focus-next:focus-visible {
+  background:color-mix(in srgb,var(--accent) 9%,var(--panel));
+  color:var(--ink);
+}
+.focus-next-copy {
+  min-inline-size:0;
+  display:grid;
+  gap:var(--half);
+}
+.focus-next-meta {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:var(--half) var(--s1);
+  min-inline-size:0;
+  color:var(--dim);
+  font-size:var(--text-meta);
+  line-height:var(--leading);
+}
+.focus-next-meta > span:first-child {
+  color:var(--ink);
+  font-weight:var(--strong);
+}
+.focus-next-copy strong {
+  font-size:var(--text-control);
+  font-weight:var(--strong);
+  line-height:var(--leading);
+  overflow-wrap:anywhere;
+}
+.focus-next-meta time { display:inline; font:inherit; font-variant-numeric:tabular-nums; letter-spacing:normal; overflow-wrap:anywhere }
+.focus-next > svg { color:var(--ink) }
+@media (prefers-reduced-motion:no-preference) {
+  .shell:not([data-intensity=Off]) button.focus-next {
+    transition:background-color .16s ease;
+  }
+}

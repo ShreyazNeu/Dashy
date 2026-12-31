@@ -1,0 +1,20 @@
+.settings.visual-settings > .settings-search {
+  margin-inline-start:0; margin-block-end:var(--settings-space); max-inline-size:34rem; min-width:0;
+}
+.settings-search > form { min-inline-size:0; grid-template-columns:minmax(0,1fr) }
+.settings-search-field button:hover { color:var(--ink); background:var(--raised) }
+.settings-search-results {
+  margin-block-start:var(--s1); max-block-size:min(19rem,44vh); overflow:auto; padding:var(--s1);
+  border:1px solid var(--settings-border); border-radius:var(--radius-field); background:var(--panel);
+}
+.settings-search-results[hidden] { display:none }
+.settings-search-results > p { padding:var(--half) var(--s1); color:var(--dim); font-size:var(--text-meta) }
+.settings-search-group + .settings-search-group { margin-top:var(--s1); padding-top:var(--s1); border-top:1px solid var(--settings-border) }
+.settings-search-group h3 { padding:var(--half) var(--s1); color:var(--dim); font-size:var(--text-meta); font-weight:var(--strong) }
+.settings-search-group button {
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s1); min-height:34px;
+  width:100%; text-align:start; padding:var(--s1) var(--s1); border-radius:var(--radius-control); color:var(--ink); font-size:var(--text-control);
+}
+.settings-search-group button:hover { background:var(--raised) }
+.settings-search-group button svg { flex:none; color:var(--dim) }
+:where(.visual-settings,.backup-folder) [tabindex="-1"]:focus-visible { outline:2px solid var(--accent); outline-offset:3px }

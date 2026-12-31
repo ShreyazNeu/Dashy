@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vOS</title>
+    <link rel="stylesheet" href="/src/app/launch.css" />
+    <script defer src="/launch.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <main id="launch" aria-label="Opening vOS">
+      <div class="launch-brand" aria-hidden="true">
+        <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+          <path d="M3 8 14 26 28 4M13 8l4 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>vOS
+      </div>
+      <div class="launch-layout" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="launch-track" aria-hidden="true"></div>
+      <p role="status">Opening your workspace…</p>
+      <a href="./" hidden>Reload vOS</a>
+      <noscript>Enable JavaScript to open vOS.</noscript>
+    </main>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+/* The first paint and the desktop storage wait share one status landmark. */
+#root:has(.shell,.native-workspace-opening,.native-workspace-recovery) + #launch {display:none}
+#launch {
+  min-block-size:100dvh;display:grid;place-content:center;justify-items:center;
+  padding:var(--s3);gap:var(--s2);text-align:center;isolation:isolate;
+  background:var(--sky);color:var(--mist);font:var(--body)/var(--lh-body) var(--body-face)
+}
+#launch::before {
+  content:"";position:fixed;inset:0;z-index:-1;opacity:.34;
+  background:var(--scenery) center / cover
+}
+.launch-brand {
+  display:flex;align-items:center;gap:var(--s1);color:var(--snow);
+  font:var(--strong) var(--time-size)/var(--s6) var(--body-face);letter-spacing:var(--hero-track)
+}
+.launch-brand svg {color:var(--peach)}
+.launch-track {
+  inline-size:min(100%,var(--focus-size));block-size:var(--half);
+  background:var(--divider);border-radius:var(--pill);overflow:hidden
+}
+.launch-track::after {
+  content:"";display:block;inline-size:40%;height:100%;border-radius:inherit;
+  background:var(--peach);transform:translateX(75%)
+}
+#launch a {color:var(--peach);text-decoration:underline;padding:var(--s1)}
+#launch a:focus-visible {outline:var(--ring) solid currentColor;outline-offset:var(--half)}
+@media(prefers-reduced-motion:no-preference){
+  .launch-track::after {animation:launch-sweep 1.4s ease-in-out 3 alternate}
+  @keyframes launch-sweep {from{transform:translateX(0)}to{transform:translateX(150%)}}
+}
+@media(forced-colors:active){
+  #launch::before,.launch-track {display:none}
+  .launch-brand svg {color:CanvasText}
+}
+
+/* Static workspace outline paints before React or the storage layer is ready. */
+.launch-layout {display:grid;grid-template-columns:2fr 1fr;gap:var(--s1);width:min(72vw,var(--focus-size))}
+.launch-layout span {border:var(--stroke) solid currentColor;border-radius:var(--radius-control);opacity:.35;height:var(--s6)}
+.launch-layout span:first-child {grid-column:1/-1;height:var(--s2)}
+.shell .launch-layout {width:100%;margin-block:var(--s2)}
+.shell .launch-layout span:not(:first-child) {height:var(--focus-size)}

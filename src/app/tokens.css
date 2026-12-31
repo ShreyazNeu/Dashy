@@ -1,0 +1,91 @@
+/* Alpine foundations. The 4px baseline divides each 8px layout unit. */
+:root {
+  --unit: .5rem;
+  --half: calc(var(--unit) / 2);
+  --s1:var(--unit); --s2:calc(2 * var(--unit)); --s3:calc(3 * var(--unit));
+  --s4:calc(4 * var(--unit)); --s5:calc(5 * var(--unit)); --s6:calc(6 * var(--unit));
+  --s7:calc(7 * var(--unit)); --s8:calc(8 * var(--unit)); --s10:calc(10 * var(--unit));
+  --radius-control:var(--s1); --radius-field:calc(3 * var(--half));
+  --radius-card:var(--s2); --radius-panel:var(--s3); --pill:999rem;
+  --target:var(--s3); --stroke:1px; --ring:2px;
+  --body-face:"Segoe UI Variable Text","Segoe UI",sans-serif;
+  --display-face:Georgia,serif;
+  --regular:400; --medium:500; --strong:600; --thin:350;
+  --caption:.75rem; --body:.875rem; --reading:1rem; --subhead:1.25rem;
+  --heading:clamp(1.75rem,3vw,2.25rem); --display:clamp(2rem,5.2vw,4.75rem);
+  --lh-small:var(--s2); --lh-body:calc(5 * var(--half)); --lh-reading:var(--s3);
+  --lh-title:var(--s4); --tight:-.03em; --hero-track:-.05em;
+  --sky:#091524; --slate:#122339; --lift:#20354d; --snow:#f9fbff; --mist:#c5d2e3;
+  --peach:#ffc29e; --warm:#301c12; --alert:#ffb7b0; --edge:#849cb6;
+  --divider:#c5ddff38; --tint:#ffffff14; --shade:#091727eb; --panel-fill:#102036ed;
+  --alpine-glass:linear-gradient(145deg,#ffffff0c,transparent 54%),var(--shade);
+  --scenery:linear-gradient(90deg,#030e1e6e,transparent 78%),linear-gradient(#040f203d,transparent 42%,#020a175c),url('/alpine.webp');
+  --rim:inset 0 var(--stroke) #ffffff14,0 var(--s2) var(--s6) #03122530;
+  --haze:blur(var(--s3)); --glow:drop-shadow(0 0 var(--s1) #ffc4a144);
+  --scrim:#030c1dc9; --frame:75rem; --gutter:var(--s4); --pace:160ms;
+}
+@media(max-width:768px){:root{--gutter:var(--s2)}}
+.shell {
+  --control-edge:color-mix(in srgb,var(--ink) 58%,var(--panel));
+  --on-accent:var(--bg);
+  --surface-muted:color-mix(in srgb,var(--ink) 7%,transparent);
+  --focus-outer:var(--ink);--focus-inner:var(--bg);
+  --dialog-shade:color-mix(in srgb,var(--bg) 76%,transparent);
+}
+.shell.light {--dialog-shade:color-mix(in srgb,var(--ink) 42%,transparent)}
+.shell[data-scenery] {
+  --bg:var(--sky);--panel:var(--slate);--raised:var(--lift);--ink:var(--snow);
+  --dim:var(--mist);--line:var(--divider);--track:var(--divider);
+  --wash:var(--tint);--danger:var(--alert);--dialog-shade:var(--scrim);
+}
+.shell.alpine:not([data-scenery]) {
+  --shade:var(--panel);--alpine-glass:var(--panel);
+  --panel-fill:color-mix(in srgb,var(--panel) var(--glass),transparent);
+  --rim:inset 0 0 0 var(--stroke) var(--line);
+  --divider:var(--line);--tint:var(--surface-muted);
+}
+.shell.alpine {
+  --gap:var(--s2);--pad:var(--s3);
+  --round:var(--radius-card);--font:var(--body);--text-control:var(--font);
+  --text-support:var(--caption);--text-meta:var(--caption);--text-dense:var(--caption);
+  font-family:var(--body-face);line-height:var(--lh-body)
+}
+.shell.alpine[data-size=Large]{--font:var(--reading);--text-support:var(--body);--text-meta:var(--body);--text-dense:var(--body);line-height:var(--lh-reading)}
+.shell.alpine[data-size=Small]{--font:var(--caption)}
+.shell.alpine {display:grid;grid-template-columns:minmax(0,1fr);background:var(--bg);isolation:isolate}
+.alpine[data-scenery]::before {content:"";position:fixed;inset:0;z-index:-1;background:var(--scenery) center/cover}
+.alpine[data-scenery]:not([data-page=Today])::before {opacity:.42}
+.shell.alpine[data-density=Tight] {--gap:var(--s1);--pad:var(--inset)}
+.shell.alpine[data-density=Roomy] {--gap:var(--s3);--pad:var(--s3)}
+.shell.alpine[data-corners=Square] {--round:var(--half)}
+.shell.alpine[data-corners=Soft] {--round:var(--radius-field)}
+.alpine main:where(:not([data-studio=true])) {width:100%;max-width:none;min-width:0;padding:var(--s3) max(var(--gutter), (100% - var(--frame)) / 2) var(--s6);margin:0}
+.alpine :is(.day-glass,.day-bar nav) {background:var(--alpine-glass);border:var(--stroke) solid var(--divider);box-shadow:var(--rim);backdrop-filter:var(--haze)}
+:root {
+  --focus-size:calc(23 * var(--unit));--time-size:2.5rem;
+  --day-height:calc(44 * var(--unit));--timer-width:20rem;
+}
+:root {
+  --inset:calc(3 * var(--half));
+  --bold:700;
+  --leading:round(up,1.25em,var(--half));
+}
+
+.shell[data-scenery][data-accent=Auto] {--accent:var(--peach);--on-accent:var(--warm)}
+.shell.light.alpine[data-look=Classic] {
+  --bg:#edf4ef;--panel:#fbfdf9;--raised:#dbece5;--ink:#142f32;--dim:#425e60;
+  --line:#bdd0c8;--track:#9ab6ac;--danger:#922f26;
+  --rim:0 var(--half) var(--s3) #1c4e4110;
+}
+.shell.light.alpine[data-look=Classic][data-accent=Auto] {--accent:#0c6558;--on-accent:#fff}
+.shell.light.alpine[data-daylight] {
+  --shade:color-mix(in srgb,var(--panel) 92%,transparent);
+  --panel-fill:color-mix(in srgb,var(--panel) var(--glass),transparent);
+  --alpine-glass:var(--shade)
+}
+
+/* Ansgar Scheffold, Bachalpsee. See docs/UI_RESOURCES.md. */
+.alpine[data-daylight]::before {
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(105deg,color-mix(in srgb,var(--panel) 87%,transparent),color-mix(in srgb,var(--panel) 24%,transparent) 78%),url('/bachalpsee.webp') center 45% / cover;
+}

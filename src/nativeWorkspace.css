@@ -1,0 +1,20 @@
+.native-workspace-opening,.native-workspace-recovery {
+  color:var(--snow);font:var(--body)/var(--lh-body) var(--body-face);
+  background:var(--sky);padding:var(--s3)
+}
+.native-workspace-opening {min-height:100dvh;max-width:100%;display:grid;align-content:center;justify-items:center}
+.native-workspace-recovery {
+  inline-size:min(26rem,100% - var(--s4));background:var(--slate);
+  border:var(--stroke) solid var(--alert);border-radius:var(--radius-card)
+}
+.native-workspace-recovery::backdrop {background:var(--scrim)}
+.native-workspace-recovery h2,.native-workspace-opening h1 {
+  margin:0 0 var(--s1);font:var(--strong) var(--subhead)/var(--lh-title) var(--body-face);
+  text-transform:none;letter-spacing:var(--tight)
+}
+.native-workspace-recovery p {margin:0 0 var(--s2)}
+.native-workspace-opening button,.native-workspace-recovery button {
+  border:var(--stroke) solid var(--edge);color:inherit;padding:var(--s1) var(--s2);background:var(--lift);
+  border-radius:var(--radius-control);margin-top:var(--s1)
+}
+.native-workspace-opening button:hover,.native-workspace-recovery button:hover {color:var(--peach)}
