@@ -9,6 +9,7 @@ import type {Design} from '../settings/studioModel'
 import {usePreferences} from '../settings/preferences'
 import {useSceneMotion} from './useSceneMotion'
 import './tileReorder.css'
+import './compactDashboard.css'
 
 type Props={
   current:Layout
@@ -29,7 +30,7 @@ export function DashboardGrid({current,change,resizing,cards,pick,selected,child
     onPointerMove={reorder.move} onPointerUp={reorder.release} onPointerCancel={reorder.cancel} onLostPointerCapture={reorder.cancel}>
     {reorder.error&&<p className="tile-order-feedback" role="alert">Could not save card order. Try again.</p>}
     {reorder.layout.tiles.map(t=>t.hidden?null:<StyledTile finish={cards?.[t.id]} key={t.id} className="tile" data-id={t.id}
-      style={{'--cols':t.width,gridColumn:'span '+t.width,height:t.height,alignSelf:t.height?'start':'stretch'} as React.CSSProperties}
+      style={{'--cols':t.width,gridColumn:'span '+t.width,height:t.height&& !resizing?`var(--stacked-height,${t.height}px)`:t.height,alignSelf:t.height?'start':'stretch'} as React.CSSProperties}
       data-fixed={!!t.height} data-moving={reorder.moving===t.id||undefined} aria-label={t.title}>
       {pick&&<button type="button" className="pick-tile" aria-pressed={selected===t.id} aria-label={'Style '+t.title} onClick={()=>pick(t.id)}/>}
       <span className="grip" title="Drag to reorder or use Edit layout" aria-hidden="true"

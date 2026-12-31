@@ -108,7 +108,7 @@
   display:flow-root; container:settings-shell / inline-size;
 }
 .visual-settings > .settings-tabs {
-  display:grid; align-content:start; align-items:stretch; gap:var(--s1); grid-template-columns:repeat(2,minmax(0,1fr));
+  display:none; align-content:start; align-items:stretch; gap:var(--s1);
   min-width:0; margin:0 0 var(--settings-space); padding:var(--s1);
   border:1px solid var(--settings-border); border-radius:var(--radius-card); background:var(--settings-surface);
 }
@@ -140,7 +140,7 @@
 }
 @container settings-shell (min-width:760px) {
   .visual-settings > .settings-tabs {
-    float:inline-start; position:sticky; inset-block-start:16px; z-index:1;
+    display:grid; float:inline-start; position:sticky; inset-block-start:16px; z-index:1;
     width:var(--settings-rail-width); grid-template-columns:minmax(0,1fr); margin-block:0; padding:var(--s1);
   }
   .visual-settings > :not(.settings-tabs) { margin-inline-start:calc(var(--settings-rail-width) + var(--settings-space)) }
@@ -199,3 +199,11 @@
 .workspace-guide summary {padding-block:var(--s2);font-weight:var(--strong)}
 .workspace-guide p {max-inline-size:68ch;margin-block-end:var(--s2);line-height:var(--lh-body)}
 .workspace-guide h2 {margin-block-end:var(--s2)}
+
+/* Keep every section accessible without a multi-row rail on compact screens. */
+.settings-section-picker { display:grid; gap:var(--half); margin-block:0 var(--settings-space); color:var(--dim); font-size:var(--text-support); font-weight:var(--strong) }
+.settings-section-picker select { width:100%; min-height:44px; padding:var(--s1) var(--inset); color:var(--ink); background:var(--settings-surface); border:1px solid var(--settings-border); border-radius:var(--radius-control) }
+.settings-section-picker select:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+@container settings-shell (min-width:760px) {
+  .visual-settings > .settings-section-picker { display:none }
+}

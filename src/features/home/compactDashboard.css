@@ -1,0 +1,8 @@
+/* Compact empty states and let fixed desktop tiles fit their mobile content. */
+@media (max-width:680px) {
+  .home-board .blank { min-height:48px }
+  .home-board:not(.resizing) > .tile[data-fixed=true] { --stacked-height:auto }
+  .home-board:not(.resizing) > .tile[data-fixed=true] > .tile-body > [data-slot],
+  .home-board:not(.resizing) > .tile[data-fixed=true] > .tile-body > .placeholder { overflow:visible }
+  .home-board:not(.resizing) > .tile[data-fixed=true] :is(.scroll,.focus-list) { max-height:210px }
+}

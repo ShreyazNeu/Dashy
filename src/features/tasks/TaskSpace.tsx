@@ -1,3 +1,4 @@
+import './compactDetail.css'
 import {TaskBatch} from './TaskBatch'
 import {useTaskWrite} from './useTaskWrite'
 import {useScheduler} from '../calendar/useScheduler'

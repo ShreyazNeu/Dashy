@@ -80,6 +80,11 @@ export function SettingsPanel({tab,select}:{tab:string;select:(tab:string)=>void
   }
   return <div className="settings visual-settings" ref={panelRef}>
     <SettingsSearch query={search} setQuery={setSearch} choose={jumpTo} disabled={resetting}/>
+    <label className="settings-section-picker">Section
+      <select aria-label="Settings section" value={tab} disabled={resetting} onChange={event=>openTab(event.target.value)}>
+        {settingsTabs.map(({name})=><option key={name} value={name}>{name}</option>)}
+      </select>
+    </label>
     <nav className="settings-tabs" aria-label="Settings sections">{settingsTabs.map(({name,icon:Icon,detail})=>
       <button type="button" key={name} aria-description={detail} title={detail} aria-pressed={tab===name} disabled={resetting}
         onClick={()=>openTab(name)}>
