@@ -24,4 +24,5 @@ npm start
 
 ## License
 
-The application code is [MIT licensed](LICENSE). Third-party components and artwork retain their own terms. See [UI credits](public/ui-licenses.txt) and [Bachalpsee by Ansgar Scheffold](https://unsplash.com/photos/lake-in-the-middle-of-green-mountains-z_f2JrBRbOg).
+The application code is [MIT licensed](LICENSE). 
+Third-party components and artwork retain their own terms. 
