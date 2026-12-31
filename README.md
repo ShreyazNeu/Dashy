@@ -24,5 +24,5 @@ npm start
 
 ## License
 
-The application code is [MIT licensed](LICENSE). 
-Third-party components and artwork retain their own terms. 
+The application code is [MIT licensed](LICENSE).
+Third-party components and artwork retain their own terms.
