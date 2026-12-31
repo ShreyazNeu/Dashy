@@ -2,7 +2,7 @@
 
 A local-first planner for Windows and the web. Plan your day, focus on one task at a time and see how your week is going.
 
-[Download for Windows](https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.0/vOS-2.0.0-windows-x64.zip) · [Release notes](https://github.com/ShreyazNeu/Dashy/releases/latest)
+[Download for Windows](https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.1/vOS-2.0.1-windows-x64.zip) · [Release notes](https://github.com/ShreyazNeu/Dashy/releases/latest)
 
 ![vOS dashboard showing a weekly goal, pinned tasks, deadlines and activity for a field guide project](docs/preview.png)
 
