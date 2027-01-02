@@ -1,0 +1,16 @@
+{
+  "identifier": "window-controls",
+  "description": "Allow the local Windows dashboard to replace the system caption and operate its own window.",
+  "platforms": ["windows"],
+  "windows": ["main"],
+  "local": true,
+  "permissions": [
+    "core:window:allow-set-decorations",
+    "core:window:allow-is-maximized",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

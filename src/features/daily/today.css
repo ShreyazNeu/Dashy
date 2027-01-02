@@ -1,0 +1,124 @@
+/* Today only. Keep the compact dashboard timer and the navigation independent. */
+.shell.alpine .day-intro {margin-block:clamp(4.5rem,8vh,6rem) clamp(2rem,7vh,6rem)}
+.shell.alpine .day-intro p {font-size:var(--font);font-weight:var(--medium);letter-spacing:.01em}
+.shell.alpine .day-intro em {letter-spacing:-.055em}
+.day-columns .day-glass {
+  --day-border:color-mix(in srgb,var(--ink) 18%,transparent);
+  --day-soft:color-mix(in srgb,var(--ink) 6%,transparent);
+  --dial:clamp(13rem,27vh,15rem);
+  min-height:calc(var(--dial) + 11.5rem);
+}
+.day-columns .day-plan {display:flex;flex-direction:column;align-self:stretch}
+.day-plan .day-head {gap:var(--inset)}
+.day-heading,.day-heading small,.day-weeks,.day-plan .day-empty button,.day-focus h2 {display:flex;align-items:center}
+.day-heading {flex-wrap:wrap;column-gap:var(--s2);row-gap:var(--half)}
+.day-heading small {gap:var(--s1);font-variant-numeric:tabular-nums}
+.day-progress {display:block;background:var(--day-border);border-radius:var(--pill);overflow:hidden;width:var(--s6);height:var(--half)}
+.day-progress span {display:block;height:100%;background:var(--accent);transform-origin:left}
+.day-plan .day-head .day-switch,.day-weeks,.shell.alpine .day-focus .timer select {
+  border:1px solid var(--day-border);background:var(--day-soft);border-radius:var(--pill);
+  font-weight:var(--medium);font-size:var(--font);min-height:var(--s4);
+}
+.day-plan .day-head .day-switch {padding-inline:var(--inset)}
+.day-plan .day-head .day-switch:hover,.day-plan .day-head .day-weeks button:hover {
+  background:var(--wash);color:var(--accent)
+}
+.day-weeks {height:var(--s4)}
+.day-plan .day-weeks button {width:var(--s4)}
+.day-plan .daily-week {margin-block:var(--s3) var(--s2);gap:var(--half)}
+.day-plan .daily-week button {
+  font-size:var(--text-support);line-height:var(--lh-body);font-weight:var(--medium);
+  padding:var(--inset) 0 var(--s2);border-radius:var(--round)
+}
+.day-plan .daily-week strong {margin-top:var(--half);font-size:1.375rem;font-variant-numeric:tabular-nums}
+.day-plan .daily-week [aria-current=date]:not([aria-pressed=true]) {box-shadow:inset 0 0 0 1px var(--accent)}
+.day-plan .daily-week button[aria-pressed=true],.day-plan .day-capture button {
+  color:var(--on-accent);background:var(--accent);
+  box-shadow:inset 0 1px 0 #ffffff2b,0 3px 16px color-mix(in srgb,var(--accent) 10%,transparent)
+}
+.day-plan .daily-week button[data-scheduled=true]::after {bottom:.375rem}
+.day-plan .daily-week button[data-scheduled=true][aria-pressed=false]::after {background:var(--accent)}
+.day-plan .day-capture {
+  background:color-mix(in srgb,var(--bg) 48%,transparent);
+  border-color:color-mix(in srgb,var(--dim) 40%,transparent);border-radius:var(--round);
+  gap:var(--inset);padding-inline-start:var(--s2)
+}
+.day-plan .day-capture>svg {color:var(--dim);flex:none}
+.day-plan .day-capture input[name=title] {flex:1;font-size:var(--reading)}
+.day-plan .day-capture:focus-within {border-color:var(--accent)}
+.day-plan .day-capture button:hover {background:var(--ink);color:var(--bg)}
+.day-plan .day-empty {
+  flex:1;display:grid;justify-items:center;align-content:center;
+  margin:var(--s3) 0 var(--s1);gap:var(--s1)
+}
+.day-plan .day-empty>svg {max-width:100%;margin-bottom:var(--half)}
+.day-plan .day-empty p {font-size:var(--reading);color:var(--ink);font-weight:var(--medium)}
+.day-plan .day-empty button {gap:var(--half);margin:0;font-weight:var(--medium)}
+.day-plan .day-empty button:hover {text-decoration:underline;text-underline-offset:var(--half)}
+.day-plan .day-list li {border-color:var(--day-border);gap:var(--inset)}
+.day-plan .day-list .launch {padding-block:var(--inset)}
+.day-plan .day-list .launch small {
+  padding:var(--half) var(--s1);background:var(--day-soft);border-radius:var(--radius-control);
+  max-width:100%;overflow-wrap:anywhere
+}
+.day-plan .day-list time {font-variant-numeric:tabular-nums;font-size:var(--font)}
+.day-plan .day-check {color:var(--on-accent);border-color:var(--control-edge)}
+.day-plan [data-done=true] .day-check {color:var(--on-accent);border-color:var(--accent)}
+
+/* The moving stroke is the shared timer's actual remaining fraction. Twelve
+   longer marks and forty-eight short ticks form a static bezel around its SVG. */
+.day-columns .day-focus {
+  display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+  background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 63%),var(--alpine-glass)
+}
+.day-columns .day-focus h2 {gap:var(--s1);min-height:var(--s4)}
+.shell.alpine .day-focus .timer select {padding:var(--half) var(--inset);max-width:48%}
+.day-focus-dial {display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--s1)}
+.day-focus-dial .day-dial,.day-focus-dial .timer {grid-area:1/1}
+.day-focus-dial .day-dial {pointer-events:none;justify-self:center;width:min(100%,var(--dial))}
+.day-columns .day-focus .timer {
+  grid-template-rows:auto 2.75rem;column-gap:var(--inset);row-gap:var(--s2)
+}
+.day-columns .day-focus .timer svg.timer-ring {
+  width:min(100%,var(--dial));height:auto;aspect-ratio:1;
+  stroke-width:.45;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 25%,transparent))
+}
+.day-columns .day-focus .timer b {font-size:calc(var(--dial) * .215);letter-spacing:-.055em;font-weight:var(--regular)}
+.day-columns .day-focus .timer .ml-auto,.day-columns .day-focus .timer button:last-child {
+  height:2.75rem;justify-content:center
+}
+.day-columns .day-focus .timer .ml-auto {min-width:9.75rem}
+.day-columns .day-focus .timer .ml-auto svg {fill:currentColor}
+.day-columns .day-focus .timer button:last-child {width:2.75rem;border:1px solid var(--day-border);background:var(--day-soft)}
+.day-columns .day-focus .timer button:last-child:hover {color:var(--accent);background:var(--wash)}
+.day-columns .day-focus p {font-size:var(--font);line-height:var(--lh-body);margin-top:var(--s2)}
+.day-columns .day-focus-dial [role=alert] {color:var(--danger)}
+@media(prefers-reduced-motion:no-preference) {
+  .alpine:not([data-intensity=Off]) .day-progress span {transition:transform 350ms cubic-bezier(.22,1,.36,1)}
+  .alpine:not([data-intensity=Off]) .day-plan .daily-week button[aria-pressed=true] {animation:day-pick 220ms ease-out}
+  .alpine:not([data-intensity=Off]) .day-check svg {animation:day-pick 220ms ease-out}
+  .alpine:not([data-intensity=Off]) .day-focus .timer circle {transition:stroke-dashoffset .95s linear}
+}
+@keyframes day-pick {from {scale:.93}}
+@media(max-width:890px){
+  .day-columns .day-glass {min-height:0}
+  .shell.alpine .day-intro {margin-block:var(--s8) var(--s4)}
+  .day-plan .day-empty {margin-block:var(--s3) var(--s2)}
+}
+@media(max-width:560px){
+  .day-plan .day-heading {flex-basis:100%;justify-content:space-between}
+  .day-plan .day-heading h2,.day-plan .day-heading small {flex:0 1 auto}
+  .day-plan .day-heading .day-progress {display:none}
+  .day-plan .day-head,.day-plan .day-list li {gap:var(--s1)}
+  .day-plan .daily-week {margin-block:var(--s2)}
+  .day-plan .daily-week button {border-radius:var(--radius-field);font-size:var(--caption)}
+  .day-plan .daily-week strong {font-size:var(--reading)}
+  .day-plan .day-capture {gap:var(--half);padding-inline-start:var(--s1)}
+  .day-plan .day-capture>svg {display:none}
+  .day-plan .day-capture input[name=title] {font-size:var(--body)}
+  .day-plan .day-capture input[name=time] {font-size:var(--body)}
+}
+@media(max-width:360px){
+  .day-plan .daily-week {gap:1px}
+  .day-columns .day-focus .timer .ml-auto {min-width:0;padding-inline:var(--s2)}
+}

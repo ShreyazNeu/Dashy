@@ -21,7 +21,7 @@
 .day-capture:focus-within {border-color:var(--accent)}
 .shell.alpine .day-capture input {background:none;border:0;min-width:0;padding:0;min-height:var(--s4)}
 .day-capture input:first-child {flex:1;font-size:var(--reading)}
-.day-capture input[type=time] {color:var(--dim);font-size:var(--font)}
+.day-capture input[name=time] {color:var(--dim);font-size:var(--font)}
 .day-capture button {width:var(--s4);height:var(--s4)}
 .day-capture button:hover,.day-focus .timer .ml-auto:hover {background:var(--ink);color:var(--bg)}
 .day-empty {text-align:center}
@@ -69,7 +69,7 @@
   .daily-week strong {font-size:var(--reading)}
   .day-intro p,.day-capture input:first-child {font-size:var(--body)}
   .day-capture {gap:var(--half);padding-left:var(--s1)}
-  .day-capture input[type=time] {max-width:calc(14 * var(--unit))}
+  .day-capture input[name=time] {max-width:calc(14 * var(--unit))}
   .day-head h2 {flex-basis:100%}
   .day-head small {order:1;flex:1 0 100%}
   .day-head {column-gap:var(--half)}

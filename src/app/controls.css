@@ -56,7 +56,7 @@
 .shell.alpine small {font-size:var(--caption);line-height:var(--lh-small)}
 @media(forced-colors:active){
   .shell :is(button,select,input,textarea) {border:var(--stroke) solid ButtonText}
-  .shell :is(svg.lucide,.day-brand svg) {color:CanvasText}
+  .shell :is(svg.lucide,.day-brand .vos-mark) {color:CanvasText}
   .shell :is(.timer-ring,.meter) {--track:GrayText;--accent:Highlight;--glow:none}
   .shell .daily-week button[data-scheduled=true]::after {background:ButtonText;forced-color-adjust:none}
   .shell .wallpaper,.shell::before {display:none}

@@ -8,7 +8,7 @@
   --radius-control:var(--s1); --radius-field:calc(3 * var(--half));
   --radius-card:var(--s2); --radius-panel:var(--s3); --pill:999rem;
   --target:var(--s3); --stroke:1px; --ring:2px;
-  --body-face:"Segoe UI Variable Text","Segoe UI",sans-serif;
+  --body-face:"Geist","Segoe UI Variable Text","Segoe UI",sans-serif;
   --display-face:Georgia,serif;
   --regular:400; --medium:500; --strong:600; --thin:350;
   --caption:.75rem; --body:.875rem; --reading:1rem; --subhead:1.25rem;

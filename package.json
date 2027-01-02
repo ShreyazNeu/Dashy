@@ -1,7 +1,7 @@
 {
   "name": "vos",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "desktop:build": "tauri build --no-bundle"
   },
   "dependencies": {
+    "@radix-ui/react-progress": "^1.2.7",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/api": "2.13.0",
     "dexie": "^4.4.7",

@@ -85,6 +85,13 @@ fn main() {
                         && url.port() == Some(1420))
                 })
                 .on_new_window(|_, _| NewWindowResponse::Deny);
+            // A reload can stop on storage recovery before the app mounts its controls.
+            #[cfg(windows)]
+            let window = window.on_page_load(|window, payload| {
+                if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                    let _ = window.set_decorations(true);
+                }
+            });
             #[cfg(all(windows, feature = "fixture-profile"))]
             let window = {
                 let port = std::env::var("VOS_PILOT_TEST_PORT").ok()

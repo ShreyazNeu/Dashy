@@ -1,41 +1,49 @@
-/* The first paint and the desktop storage wait share one status landmark. */
+@font-face {
+  font-family:Geist;src:url('/geist.woff2') format('woff2');
+  font-weight:100 900;font-display:swap;
+}
+.vos-mark {
+  width:var(--s4);aspect-ratio:1;display:block;flex:none;background:currentColor;
+  mask:url('/favicon.svg') center / contain no-repeat;
+  forced-color-adjust:none;
+}
+/* This surface is rendered directly by the HTML while scripts and storage load. */
 #root:has(.shell,.native-workspace-opening,.native-workspace-recovery) + #launch {display:none}
 #launch {
+  --launch-ink:#fff;--launch-base:var(--sky);--launch-photo:url('/alpine.webp');
   min-block-size:100dvh;display:grid;place-content:center;justify-items:center;
   padding:var(--s3);gap:var(--s2);text-align:center;isolation:isolate;
-  background:var(--sky);color:var(--mist);font:var(--body)/var(--lh-body) var(--body-face)
+  background:var(--launch-base);color:var(--launch-ink);font:var(--body)/var(--lh-body) var(--body-face)
 }
+#launch[data-light] {--launch-base:#edf4ef;--launch-ink:#000;--launch-photo:url('/bachalpsee.webp')}
 #launch::before {
-  content:"";position:fixed;inset:0;z-index:-1;opacity:.34;
-  background:var(--scenery) center / cover
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse at center,var(--launch-base),transparent 74%),var(--launch-photo) center / cover;
+  opacity:.66
 }
 .launch-brand {
-  display:flex;align-items:center;gap:var(--s1);color:var(--snow);
+  display:flex;align-items:center;gap:var(--s1);margin-bottom:var(--s1);
   font:var(--strong) var(--time-size)/var(--s6) var(--body-face);letter-spacing:var(--hero-track)
 }
-.launch-brand svg {color:var(--peach)}
+.launch-brand .vos-mark {width:var(--s6)}
 .launch-track {
-  inline-size:min(100%,var(--focus-size));block-size:var(--half);
-  background:var(--divider);border-radius:var(--pill);overflow:hidden
+  inline-size:min(100%,var(--focus-size));block-size:var(--ring);
+  background:color-mix(in srgb,currentColor 22%,transparent);border-radius:var(--pill);overflow:hidden
 }
 .launch-track::after {
   content:"";display:block;inline-size:40%;height:100%;border-radius:inherit;
-  background:var(--peach);transform:translateX(75%)
+  background:currentColor;transform:translateX(75%)
 }
-#launch a {color:var(--peach);text-decoration:underline;padding:var(--s1)}
+#launch [role=status] {opacity:.84}
+#launch a {color:inherit;text-decoration:underline;padding:var(--s1)}
 #launch a:focus-visible {outline:var(--ring) solid currentColor;outline-offset:var(--half)}
 @media(prefers-reduced-motion:no-preference){
-  .launch-track::after {animation:launch-sweep 1.4s ease-in-out 3 alternate}
+  #launch:not([data-still]) .launch-brand {animation:brand-in 280ms ease-out}
+  #launch:not([data-still]) .launch-track::after {animation:launch-sweep 1.4s ease-in-out 3 alternate}
+  @keyframes brand-in {from{transform:translateY(var(--s1)) scale(.97);opacity:.5}}
   @keyframes launch-sweep {from{transform:translateX(0)}to{transform:translateX(150%)}}
 }
 @media(forced-colors:active){
   #launch::before,.launch-track {display:none}
-  .launch-brand svg {color:CanvasText}
+  .vos-mark {color:CanvasText}
 }
-
-/* Static workspace outline paints before React or the storage layer is ready. */
-.launch-layout {display:grid;grid-template-columns:2fr 1fr;gap:var(--s1);width:min(72vw,var(--focus-size))}
-.launch-layout span {border:var(--stroke) solid currentColor;border-radius:var(--radius-control);opacity:.35;height:var(--s6)}
-.launch-layout span:first-child {grid-column:1/-1;height:var(--s2)}
-.shell .launch-layout {width:100%;margin-block:var(--s2)}
-.shell .launch-layout span:not(:first-child) {height:var(--focus-size)}

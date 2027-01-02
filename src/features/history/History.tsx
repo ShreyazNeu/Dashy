@@ -1,3 +1,4 @@
+import {ViewSkeleton} from '../../app/ViewSkeleton'
 import {SearchGroup} from '../../components/ui/SearchGroup'
 import {useRef,useState} from 'react'
 import {CalendarDays,CheckCircle2,ClipboardCheck} from 'lucide-react'
@@ -50,7 +51,7 @@ export function History(){
           onChange={event=>setQuery(event.target.value)}/>
       </SearchGroup>
     </div>
-    {!data?<p role="status" className="history-state">Loading completions…</p>:<>
+    {!data?<ViewSkeleton view="History"/>:<>
       <div className="history-overview">
         <dl className="history-stats" aria-label="Completion totals">
           <div><dt><CheckCircle2 size={15} aria-hidden="true"/>Completed tasks</dt><dd>{count}</dd></div>

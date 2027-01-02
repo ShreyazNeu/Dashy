@@ -55,6 +55,34 @@
   .shell.alpine .bar {flex-wrap:wrap}
 }
 .shell.alpine .tasks .task-row {padding:var(--s1);--task-check-gap:var(--inset)}
+.shell.alpine .task-space .task-row[data-active=true] {
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent);
+  box-shadow:inset var(--ring) 0 var(--accent)
+}
+.shell.alpine .task-space .task-row-title {font-size:var(--reading);font-weight:var(--medium)}
+.shell.alpine .task-space .detail dd {font-variant-numeric:tabular-nums}
+.shell.alpine .task-space .detail h3 {font-size:var(--s3);letter-spacing:var(--tight);line-height:var(--lh-title)}
+.shell.alpine .cal-grid .cal-day {font-variant-numeric:tabular-nums}
+.shell.alpine .cal-grid .cal-day[data-selected=true] {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,transparent),transparent),var(--wash)
+}
+@media(forced-colors:none) {
+  .shell .cal-entry > input[type=checkbox] {
+    appearance:none;display:grid;place-items:center;cursor:pointer;border:var(--stroke) solid var(--control-edge);
+    border-radius:var(--pill);width:var(--s3);height:var(--s3);margin:0;background:var(--bg)
+  }
+  .shell .cal-entry > input[type=checkbox]:hover {border-color:var(--accent)}
+  .shell .cal-entry > input[type=checkbox]:checked {border-color:var(--accent);background:var(--accent)}
+  .cal-entry > input:checked::after {
+    content:"";width:var(--inset);height:calc(1.5 * var(--half));rotate:-45deg;translate:0 -12%;
+    border-left:var(--ring) solid var(--on-accent);border-bottom:var(--ring) solid var(--on-accent)
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .shell:not([data-intensity=Off]) :is(.task-space,.calendar-page,.history-report) {animation:enter-view 210ms cubic-bezier(.22,1,.36,1)}
+  .shell:not([data-intensity=Off]) .task-row {transition:background-color var(--pace) ease-out}
+  .shell:not([data-intensity=Off]) .task-row:hover {background-color:var(--surface-muted)}
+}
 .shell.alpine .task-space .detail {--task-action-size:var(--s5)}
 .shell.alpine .task-row .task-row-title {line-height:var(--lh-reading);padding-block:var(--half)}
 .shell.alpine .task-row .item {gap:var(--half)}
@@ -72,7 +100,7 @@
 .shell.alpine .daily-area .task-choice select {border-radius:var(--pill)}
 .shell.alpine .task-choice select {border-color:var(--control-edge)}
 .shell.alpine .history-timeline-title h3,.shell.alpine .history-day h4 {line-height:var(--lh-reading)}
-.shell.alpine .history-stats dd {line-height:var(--s5)}
+.shell.alpine .history-stats dd {line-height:1.1}
 .shell .studio>.bar,.shell .studio>fieldset {padding:var(--s2);gap:var(--s2)}
 /* Start the scrollport flush with the sticky section bar. */
 .shell .studio>fieldset {padding-block-start:0}
@@ -107,3 +135,23 @@
 .shell .search-group button,.shell .search-group .search-spacer {flex:none;display:grid;place-items:center;width:var(--s4);height:var(--s4)}
 .search-group>svg {margin-inline:var(--s1)}
 .search-group input::-webkit-search-cancel-button {display:none}
+
+.shell .schedule-field {display:flex;gap:var(--half);align-items:center;margin-top:var(--half)}
+.shell .schedule-field input {min-width:0;flex:1}
+.shell .schedule-field button,.shell.alpine .day-capture .clock-trigger {
+  display:grid;place-items:center;background:transparent;color:var(--accent);flex:none;border-radius:var(--radius-control)
+}
+.shell .schedule-field button {width:var(--s5);height:var(--s5)}
+.shell .schedule-field button:hover,.shell.alpine .day-capture .clock-trigger:hover {background:var(--wash)}
+.shell.alpine .day-capture input[name=time] {
+  width:calc(6ch + var(--s1));flex:none;text-align:center;letter-spacing:normal;
+  border-left:var(--stroke) solid var(--control-edge);border-radius:0;font-variant-numeric:tabular-nums
+}
+.shell .time-picker {width:min(100% - var(--s4),22rem)}
+.time-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.shell .time-columns label {display:grid;gap:var(--s1);min-width:0}
+.shell .time-columns select {appearance:auto;width:100%;height:10rem;scrollbar-width:thin;padding:var(--half);font-variant-numeric:tabular-nums}
+.time-columns option {padding:var(--half);text-align:center;border-radius:var(--radius-control)}
+.time-columns option:checked {background:var(--accent);color:var(--on-accent)}
+.shell .action-dialog .bar {flex-wrap:wrap;gap:var(--s1)}
+.shell .action-dialog h2 {display:flex;gap:var(--s1);align-items:center}

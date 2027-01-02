@@ -10,6 +10,7 @@ import {usePreferences} from '../settings/preferences'
 import {useSceneMotion} from './useSceneMotion'
 import './tileReorder.css'
 import './compactDashboard.css'
+import './dashboardCards.css'
 
 type Props={
   current:Layout

@@ -1,3 +1,4 @@
+import {DeleteTaskDialog} from './DeleteTaskDialog'
 import {createContext,useContext,useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {Pencil,Plus,X,Trash2} from 'lucide-react'
 import {FieldFeedback} from './FieldFeedback'
@@ -36,6 +37,7 @@ function EditorDialog({kind,title,children,save,remove,describeFailure,label,clo
   const titleMessageId=useId()
   const [error,fail]=useState('')
   const [titleError,setTitleError]=useState('')
+  const [deleting,setDeleting]=useState(false)
   const [busy,setBusy]=useState(false)
   useLayoutEffect(()=>{
     dialog.current!.showModal()
@@ -45,12 +47,12 @@ function EditorDialog({kind,title,children,save,remove,describeFailure,label,clo
     setTitleError(kind==='task'?'Enter a task title.':'Enter a title.')
     requestAnimationFrame(()=>titleInput.current?.focus())
   }
-  async function run(action:()=>Promise<unknown>,verb:'save'|'delete'){
+  async function run(action:()=>Promise<unknown>){
     if(busy)return
     fail('')
     setBusy(true)
     try {await action();dialog.current?.close()}
-    catch(error) {fail(describeFailure?.(error)??('Could not '+verb+' this '+kind+'. Check available browser storage and try again.'))}
+    catch(error) {fail(describeFailure?.(error)??('Could not save this '+kind+'. Check available browser storage and try again.'))}
     finally {setBusy(false)}
   }
   return <dialog className="editor" ref={dialog} aria-label={label} onCancel={event=>{if(busy)event.preventDefault()}} onClose={e=>{if(e.target===e.currentTarget)close()}}>
@@ -58,7 +60,7 @@ function EditorDialog({kind,title,children,save,remove,describeFailure,label,clo
       e.preventDefault()
       const data=new FormData(e.currentTarget)
       if(!String(data.get('title')??'').trim()){invalidTitle();return}
-      void run(()=>save(data),'save')
+      void run(()=>save(data))
     }}>
       <div className="bar"><h2>{label}</h2><button type="button" disabled={busy} aria-label="Close" onClick={()=>dialog.current?.close()}><X size={19}/></button></div>
       <div className="editor-body">
@@ -74,12 +76,11 @@ function EditorDialog({kind,title,children,save,remove,describeFailure,label,clo
       </div>
       <footer>
         <FieldFeedback className="editor-save-feedback">{error}</FieldFeedback>
-        {remove&&<button className="danger flex items-center gap-2" type="button" disabled={busy} onClick={()=>{
-          if(confirm('Delete this task and its subtasks?'))void run(remove,'delete')
-        }}><Trash2 size={15}/>Delete {kind}</button>}
+        {remove&&<button className="danger flex items-center gap-2" type="button" disabled={busy} onClick={()=>setDeleting(true)}><Trash2 size={15}/>Delete {kind}</button>}
         <button type="button" disabled={busy} className="ml-auto" onClick={()=>dialog.current?.close()}>Cancel</button>
         <button className="add" disabled={busy}>{busy?'Saving…':'Save '+kind}</button>
       </footer>
     </form>
+    {deleting&&remove&&<DeleteTaskDialog title={title??''} remove={remove} cancel={()=>setDeleting(false)} removed={()=>dialog.current?.close()}/>}
   </dialog>
 }

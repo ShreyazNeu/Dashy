@@ -11,7 +11,7 @@ export default defineConfig(({mode})=>({
       theme_color:'#101619',background_color:'#0c0f13',
       icons:[192,512].map(n=>({src:'/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
     },
-    workbox:{globPatterns:['**/*.{js,css,html,png,svg,webp}']}
+    workbox:{globPatterns:['**/*.{js,css,html,png,svg,webp,woff2}']}
   })],
   // Preserve shared theme cascade order when a view loads for the first time.
   build:{cssCodeSplit:false},

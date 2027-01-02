@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 
 const dir=resolve(dirname(fileURLToPath(import.meta.url)),'../dist')
 await readFile(resolve(dir,'index.html'))
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
+const types={'.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}
 const responseHeaders={
   'X-Content-Type-Options':'nosniff',
   'Referrer-Policy':'no-referrer',

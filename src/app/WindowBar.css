@@ -1,0 +1,44 @@
+/* The scene reaches the top edge. Cover scrolling content as it passes underneath. */
+html:has(.window-bar) {--caption-height:var(--s4);scroll-padding-top:var(--caption-height);scrollbar-width:thin}
+.shell:has(>.window-bar) {padding-top:var(--caption-height)}
+.shell .window-bar {
+  position:fixed;inset:0 0 auto;z-index:90;display:flex;height:var(--caption-height);
+  user-select:none;color:var(--ink);background-color:var(--bg)
+}
+.window-bar::before {
+  content:"";position:absolute;inset:0 0 auto auto;z-index:-1;pointer-events:none;
+  width:min(24rem,100%);height:calc(100% + var(--inset));
+  background:radial-gradient(ellipse 100% 100% at top right,color-mix(in srgb,var(--bg) 70%,transparent) 36%,transparent)
+}
+@supports (animation-timeline:scroll()) {
+  .shell:not([data-intensity=Off]) .window-bar {
+    background-color:transparent;animation:window-shade linear both;
+    animation-timeline:scroll(root);animation-range:0px var(--caption-height)
+  }
+  @keyframes window-shade {from {background-color:transparent} to {background-color:var(--bg)}}
+}
+.window-bar [data-tauri-drag-region] {flex:1;app-region:drag}
+.shell .window-bar button {display:grid;place-items:center;width:var(--s6);cursor:default;color:inherit}
+.window-bar svg {width:var(--inset);height:var(--inset);stroke:currentColor;fill:none}
+.shell .window-bar button:hover {background:var(--raised)}
+.shell .window-bar button:last-child:hover {background:#c42b1c;color:white}
+.shell .window-bar button:focus-visible {outline-offset:calc(-1 * var(--half))!important}
+.shell .window-bar~main[data-studio=false] {padding-top:var(--inset)}
+.window-bar~main .adjusting {top:var(--caption-height)}
+@media(min-width:851px){
+  .window-bar~main .detail {top:calc(var(--caption-height) + var(--s2));max-height:calc(100dvh - var(--caption-height) - var(--s4))}
+}
+.window-bar~main .visual-settings>.settings-tabs {inset-block-start:calc(var(--caption-height) + var(--s2))}
+@media(min-width:891px) and (min-height:480px){
+  .shell.alpine[data-page=Home][data-desktop=true] .window-bar~main .day-bar {top:calc(var(--caption-height) + var(--inset))}
+  html:has(.alpine[data-page=Home][data-desktop=true]>.window-bar) {scroll-padding-top:calc(var(--caption-height) + var(--s10))}
+}
+.shell .window-bar~:is(main[data-studio=true],.studio) {height:calc(100dvh - var(--caption-height))}
+@media(max-width:700px){
+  .shell .window-bar~main[data-studio=true] {height:calc(40dvh - var(--caption-height))}
+  .shell .window-bar~.studio {height:60dvh}
+}
+@media(max-width:700px) and (max-height:600px){
+  .shell .window-bar~main[data-studio=true] {height:calc(24dvh - var(--caption-height))}
+  .shell .window-bar~.studio {height:76dvh}
+}

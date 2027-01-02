@@ -5,21 +5,24 @@
 .history-intro strong { color:var(--ink) }
 .history-controls { display:flex; flex-wrap:wrap; gap:var(--s1); min-width:0 }
 .history-controls { justify-content:space-between; align-items:center }
-.history-periods { flex:0 1 322px }
+.history-periods { flex:0 1 calc(5 * var(--s10));max-width:100% }
 .history-report :is(button,input):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .history-search {flex:0 1 auto;min-width:0;max-width:100%}
 .history-search button:hover { color:var(--ink); background:var(--raised) }
 .history-overview { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:var(--inset); min-width:0 }
 .history-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s1); min-width:0; margin:0 }
 .history-stats > div,.history-rhythm { display:grid; align-content:start; gap:var(--s1); min-width:0; padding:var(--inset); border:1px solid var(--line); border-radius:var(--radius-field); background:var(--bg) }
+.history-stats > div {
+  align-content:space-between;gap:var(--s2);background:linear-gradient(145deg,var(--surface-muted),transparent 85%),var(--bg)
+}
 .history-stats dt,.history-rhythm h3 { display:flex; align-items:center; gap:var(--s1); color:var(--dim); font-size:var(--text-support); line-height:var(--leading); overflow-wrap:anywhere }
 .history-stats svg,.history-rhythm h3 svg { color:var(--accent); flex:none }
-.history-stats dd { color:var(--ink); font-size:clamp(22px,4vw,32px); font-weight:var(--bold); font-variant-numeric:tabular-nums; line-height:var(--leading); overflow-wrap:anywhere }
+.history-stats dd { color:var(--ink); font-size:clamp(var(--s3),4vw,var(--s6)); letter-spacing:var(--tight); font-weight:var(--strong); font-variant-numeric:tabular-nums; line-height:var(--leading); overflow-wrap:anywhere }
 .history-chart { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--half); min-width:0 }
 .history-column { min-width:0; display:grid; place-items:center; gap:var(--half); color:var(--ink); font-size:var(--text-dense); font-variant-numeric:tabular-nums; text-align:center; overflow-wrap:anywhere }
 .history-column small { font-size:inherit }
 .history-track {
-  display:flex; align-items:end; width:min(100%,15px); height:32px; border-radius:var(--radius-control);
+  display:flex; align-items:end; width:min(100%,var(--s3)); height:var(--s8); border-radius:var(--radius-control);
   background:color-mix(in srgb,var(--track) 65%,var(--panel)); overflow:hidden
 }
 .history-track i {

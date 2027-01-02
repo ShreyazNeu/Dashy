@@ -1,8 +1,11 @@
-import {useLayoutEffect,useRef,useState} from 'react'
-import {CalendarClock,X} from 'lucide-react'
+import {lazy,Suspense,useLayoutEffect,useRef,useState} from 'react'
+import {TimePicker,timePattern} from './TimePicker'
+import {Clock,CalendarClock,X} from 'lucide-react'
 import {dateOf} from '../../lib/date'
 import type {Task} from '../tasks/model'
 import {calendarMax,calendarMin,localClock} from './schedule'
+
+const DatePicker=lazy(()=>import('./DatePicker'))
 
 type Props={
   task:Task;selected:string;today:string;tomorrow:string
@@ -12,6 +15,9 @@ type Props={
 export function ScheduleDialog({task,selected,today,tomorrow,save,close}:Props){
   const dialog=useRef<HTMLDialogElement>(null)
   const dateInput=useRef<HTMLInputElement>(null)
+  const [picker,show]=useState<'date'|'time'>()
+  function changeDate(next:string){setDate(next);fail('')}
+  function changeTime(next:string){setClock(next);fail('')}
   const saved=useRef(false)
   const [date,setDate]=useState(task.dueAt?dateOf(task.dueAt):task.plannedFor??selected)
   const [clock,setClock]=useState(task.dueAt?localClock(task.dueAt):'')
@@ -40,7 +46,13 @@ export function ScheduleDialog({task,selected,today,tomorrow,save,close}:Props){
   }
   return <dialog className="editor cal-schedule" ref={dialog} aria-label={title}
     onClose={e=>{if(e.target===e.currentTarget)close(saved.current)}} onCancel={e=>{if(busy)e.preventDefault()}}>
-    <form onSubmit={e=>{e.preventDefault();void submit()}}>
+    <form onInvalid={event=>{
+      event.preventDefault()
+      const field=event.target as HTMLInputElement
+      if(field.form?.querySelector(':invalid')!==field)return
+      fail(field===dateInput.current?'Choose a date or enter YYYY-MM-DD.':'Choose a time or enter HH:MM in 24-hour format.')
+      field.focus()
+    }} onSubmit={e=>{e.preventDefault();void submit()}}>
       <div className="bar"><h2><CalendarClock size={17}/>{title}</h2>
         <button type="button" aria-label="Close" disabled={busy} onClick={dismiss}><X size={19}/></button></div>
       <div className="editor-body">
@@ -50,9 +62,15 @@ export function ScheduleDialog({task,selected,today,tomorrow,save,close}:Props){
             onClick={()=>{setDate(value);fail('')}}>{label}</button>)}
         </div>
         <div className="pair">
-          <label>Date<input type="date" ref={dateInput} disabled={busy} required min={calendarMin} max={calendarMax} value={date}
-            onChange={e=>{setDate(e.currentTarget.value);fail('')}}/></label>
-          <label>Time<input type="time" disabled={busy} value={clock} onChange={e=>{setClock(e.currentTarget.value);fail('')}}/></label>
+          <div>Date<div className="schedule-field">
+            <input aria-label="Date" ref={dateInput} disabled={busy} required placeholder="YYYY-MM-DD"
+              pattern="[1-9][0-9]{3}-[0-9]{2}-[0-9]{2}" value={date} onChange={e=>changeDate(e.target.value)}/>
+            <button type="button" disabled={busy} aria-label="Choose date" aria-haspopup="dialog" onClick={()=>show('date')}><CalendarClock size={18}/></button>
+          </div></div>
+          <div>Time<div className="schedule-field">
+            <input aria-label="Time" disabled={busy} placeholder="HH:MM" pattern={timePattern} value={clock} onChange={e=>changeTime(e.target.value)}/>
+            <button type="button" disabled={busy} aria-label="Choose time" aria-haspopup="dialog" onClick={()=>show('time')}><Clock size={18}/></button>
+          </div></div>
         </div>
         <p className="cal-hint">Leave time blank to plan the day without a deadline. Times are local.</p>
         {error&&<p className="cal-error" role="alert">{error}</p>}
@@ -61,5 +79,10 @@ export function ScheduleDialog({task,selected,today,tomorrow,save,close}:Props){
         <button type="button" className="ml-auto" disabled={busy} onClick={dismiss}>Cancel</button>
         <button className="add" disabled={busy}>{busy?'Saving…':'Save schedule'}</button></footer>
     </form>
+    {picker==='date'&&<Suspense fallback={<span role="status">Opening calendar…</span>}>
+      <DatePicker value={/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=calendarMin&&date<=calendarMax&&Number.isFinite(Date.parse(date+'T12:00'))?date:today}
+        select={changeDate} close={()=>show(undefined)}/>
+    </Suspense>}
+    {picker==='time'&&<TimePicker value={clock} select={changeTime} close={()=>show(undefined)}/>}
   </dialog>
 }

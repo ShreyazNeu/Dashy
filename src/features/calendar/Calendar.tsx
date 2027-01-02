@@ -1,3 +1,4 @@
+import {ViewSkeleton} from '../../app/ViewSkeleton'
 import {CalendarIcon} from '../../components/ui/Iconaut'
 import {useAreas} from '../tasks/areas'
 import {TaskBatch} from '../tasks/TaskBatch'
@@ -90,7 +91,7 @@ export function Calendar({selected,select,today,openTask,focusAgenda}:{selected:
   const first=local(start[0])
   const size=weekly?7:Math.ceil((new Date(date.getFullYear(),date.getMonth()+1,0).getDate()+start.findIndex(s=>local(s).getDate()===1))/7)*7
   const days=Array.from({length:size},(_,i)=>day(shift(first,i)))
-  if(!tasks)return <p role="status">Loading calendar.</p>
+  if(!tasks)return <ViewSkeleton view="Calendar"/>
   const categories=categoriesOf(tasks)
   const grouped=new Map<string,Task[]>()
   for(const t of tasks){

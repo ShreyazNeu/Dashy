@@ -5,7 +5,7 @@ import {useScheduler} from '../calendar/useScheduler'
 import {useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {ChartPie,Trash2,Columns3,ListChecks} from 'lucide-react'
 import {Card} from '../../components/ui/card'
-import {FieldFeedback} from '../../components/ui/FieldFeedback'
+import {DeleteTaskDialog} from '../../components/ui/DeleteTaskDialog'
 import {useToday} from '../../lib/useToday'
 import {Tasks} from './Tasks'
 import {TaskEditor} from './TaskEditor'
@@ -47,8 +47,7 @@ function Charts({tasks}:{tasks:Task[]}){
 
 function Detail({move,task:t,tasks,openCalendar,focusRequest,heading,remove}:{move:(task:Task)=>void;task:Task;tasks:Task[];openCalendar:(day:string)=>void;focusRequest:number;heading:RefObject<HTMLHeadingElement|null>;remove:()=>Promise<void>}){
   const {write,feedback}=useTaskWrite()
-  const [removing,setRemoving]=useState(false)
-  const [failedTask,setFailedTask]=useState('')
+  const [pending,setPending]=useState('')
   useLayoutEffect(()=>{
     const title=heading.current
     if(!focusRequest||!title)return
@@ -60,14 +59,6 @@ function Detail({move,task:t,tasks,openCalendar,focusRequest,heading,remove}:{mo
       if(panel.getBoundingClientRect().height>window.innerHeight)title.scrollIntoView({block:'center'})
     }
   },[focusRequest,heading,t.id])
-  async function confirmDelete(){
-    if(removing||!confirm('Delete this task and its subtasks?'))return
-    setRemoving(true)
-    setFailedTask('')
-    try{await remove()}
-    catch{setFailedTask(t.id)}
-    finally{setRemoving(false)}
-  }
   const fields=useFields()
   const {areas}=useAreas()
   const area=areas.find(a=>a.id===(t.areaId??unassigned))??areas[1]
@@ -89,9 +80,9 @@ function Detail({move,task:t,tasks,openCalendar,focusRequest,heading,remove}:{mo
       onChange={()=>write(setStepCompleted(t.id,s.id,!s.done))}/>{s.title}</label>)}
     <p className="whitespace-pre-wrap">{t.notes}</p>
     <div className="bar"><button className="add" onClick={()=>write(setTaskCompleted(t.id,!t.completedAt))}>{t.completedAt?'Reopen':'Complete'}</button>
-      <button className="danger flex gap-2" disabled={removing} onClick={()=>void confirmDelete()}><Trash2 size={16}/>Delete</button></div>
+      <button className="danger flex gap-2" onClick={()=>setPending(t.id)}><Trash2 size={16}/>Delete</button></div>
     {feedback}
-    <FieldFeedback>{failedTask===t.id?'Could not delete this task. Try again.':undefined}</FieldFeedback>
+    {pending===t.id&&<DeleteTaskDialog title={t.title} remove={remove} cancel={()=>setPending('')}/>}
   </Card>
 }
 export function TaskSpace({openedTask,openCalendar}:{openedTask?:string;openCalendar:(day:string)=>void}){

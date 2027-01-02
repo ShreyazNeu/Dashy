@@ -1,6 +1,8 @@
 import {TaskBatch} from '../tasks/TaskBatch'
-import {useState,useEffect,useLayoutEffect,useRef} from 'react'
+import {useId,useState,useEffect,useLayoutEffect,useRef} from 'react'
 import {Activity,CalendarClock,Target,Pencil} from 'lucide-react'
+import {Progress} from '../../components/ui/Progress'
+import {taskDay} from '../calendar/reschedule'
 import {Card} from '../../components/ui/card'
 import {FieldFeedback} from '../../components/ui/FieldFeedback'
 import {dateOf,day,daysEnding} from '../../lib/date'
@@ -19,6 +21,7 @@ const pointX=(index:number)=>index*50+25
 const pointList=(heights:number[])=>heights.map((value,index)=>pointX(index)+','+value).join(' ')
 const areaPoints=(values:number[])=>'25,74 '+pointList(values)+' '+pointX(values.length-1)+',74'
 function WeeklyTrend({heights,area,motion,today,active}:{heights:number[];area:boolean;motion:boolean;today:number;active:number}){
+  const gradient=useId()
   const line=useRef<SVGPolylineElement>(null)
   const fill=useRef<SVGPolygonElement>(null)
   const dots=useRef<(HTMLSpanElement|null)[]>([])
@@ -31,7 +34,13 @@ function WeeklyTrend({heights,area,motion,today,active}:{heights:number[];area:b
   return <div className="weekly-trend-wrap" aria-hidden="true">
     <svg className="weekly-trend" viewBox="0 0 350 82" preserveAspectRatio="none">
     <line className="weekly-trend-axis" x1="0" x2="350" y1="74" y2="74" vectorEffect="non-scaling-stroke"/>
-    {area&&<polygon ref={fill} points={areaPoints(heights)} fill="currentColor" opacity=".14"/>}
+    {area&&<>
+      <defs><linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="8" y2="74">
+        <stop stopColor="currentColor" stopOpacity=".34"/>
+        <stop offset="1" stopColor="currentColor" stopOpacity=".025"/>
+      </linearGradient></defs>
+      <polygon ref={fill} points={areaPoints(heights)} fill={'url(#'+gradient+')'}/>
+    </>}
     <line className="weekly-trend-guide" x1={pointX(active)} x2={pointX(active)} y1="6" y2="74"
       strokeDasharray="3 4" vectorEffect="non-scaling-stroke"/>
     <polyline ref={line} points={points} fill="none" stroke="currentColor" strokeWidth="2"
@@ -42,17 +51,17 @@ function WeeklyTrend({heights,area,motion,today,active}:{heights:number[];area:b
       style={{left:pointX(index)/350*100+'%',top:value/82*100+'%'}}/>)}
   </div>
 }
-function WeeklyActivityPlot({week,counts,current,mode,motion}:{week:string[];counts:number[];current:string;mode:string;motion:boolean}){
+function WeeklyActivityPlot({week,counts,totals,current,mode,motion}:{week:string[];counts:number[];totals:number[];current:string;mode:string;motion:boolean}){
   const [chosen,choose]=useState('')
   const buttons=useRef<(HTMLButtonElement|null)[]>([])
   const todayIndex=week.indexOf(current)
   const selected=week.indexOf(chosen)
   const active=selected<0?Math.max(0,todayIndex):selected
-  const peak=Math.max(1,...counts)
+  const ratios=counts.map((count,index)=>count/(totals[index]||1))
   // Unobserved future zeroes are not measurements. If a stored future record
   // exists, keep its actual count visible rather than guessing it is invalid.
   const end=Math.max(0,todayIndex,counts.findLastIndex(value=>value>0))
-  const heights=counts.slice(0,end+1).map(count=>74-count/peak*66)
+  const heights=ratios.slice(0,end+1).map(ratio=>74-ratio*66)
   const describe=(index:number)=>{
     const date=new Date(week[index]+'T12:00')
     const pending=week[index]>current&&counts[index]===0
@@ -60,9 +69,10 @@ function WeeklyActivityPlot({week,counts,current,mode,motion}:{week:string[];cou
     return {
       pending,
       short:date.toLocaleDateString('en',{weekday:'narrow'}),
+      weekday:date.toLocaleDateString('en',{weekday:'short'}),
       full:date.toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'}),
       caption:date.toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'}),
-      total:pending?'Upcoming':count+' '+(count===1?'task':'tasks')+' completed',
+      total:pending?'Upcoming':totals[index]?count+' of '+totals[index]+' done':'No tasks',
     }
   }
   function move(index:number,key:string){
@@ -94,8 +104,8 @@ function WeeklyActivityPlot({week,counts,current,mode,motion}:{week:string[];cou
               buttons.current[next]?.focus()
             }}>
             <b aria-hidden="true">{count||''}</b>
-            <span className="weekly-day-bar" aria-hidden="true"><i style={{transform:'scaleY('+count/peak+')'}}/></span>
-            <em aria-hidden="true">{date.short}</em>
+            <Progress className="weekly-day-bar" vertical value={ratios[index]}/>
+            <em aria-hidden="true" data-weekday={date.weekday}>{date.short}</em>
           </button>
         })}
       </div>
@@ -129,15 +139,27 @@ export function Goal({title,tasks,today}:Props){
     catch{report('Could not save the weekly goal. Try again.');field.current?.focus()}
     finally{markSaving(false)}
   }
-  const counts=week.map(d=>tasks.filter(t=>t.completedAt&&dateOf(t.completedAt)===d).length)
+  const counts=week.map(()=>0)
+  const totals=week.map(()=>0)
+  // Preserve actual completion dates. Only outstanding work uses its scheduled day.
+  for(const task of tasks){
+    const date=task.completedAt?dateOf(task.completedAt):taskDay(task)
+    const index=date?week.indexOf(date):-1
+    if(index<0)continue
+    totals[index]++
+    if(task.completedAt)counts[index]++
+  }
   const n=counts.reduce((a,b)=>a+b,0)
   const target=Number(goal)
   return <Card className="goal">
     <div className="bar"><h2><Target size={17}/>{title}</h2>
       <button type="button" ref={editButton} aria-label="Edit weekly goal" aria-expanded={editing} disabled={saving}
         onClick={()=>editing?close():begin()}><Pencil size={14}/></button></div>
-    <div className="metric">{n} <span>{goal?'/ '+goal:''} tasks</span></div>
-    <div className="track"><i style={{transform:'scaleX('+(target>0?Math.min(1,n/target):0)+')'}}/></div>
+    <div className="goal-totals">
+      <div className="metric">{n} <span>{goal?'/ '+goal+' tasks':n===1?'task':'tasks'}</span></div>
+      {target>0&&<small>{Math.floor(n/target*100)}%</small>}
+    </div>
+    <Progress className="track" label={target>0?'Weekly goal':undefined} value={target>0?n/target:0}/>
     {editing?<><form className="goal-form" onSubmit={e=>{
       e.preventDefault()
       if(!saving)void save(String(new FormData(e.currentTarget).get('goal')))
@@ -146,7 +168,7 @@ export function Goal({title,tasks,today}:Props){
       <button disabled={saving}>Save</button>
     </form><FieldFeedback>{saveError}</FieldFeedback></>:
       goal?<small>{n>=Number(goal)?'Goal reached':(Number(goal)-n)+' remaining this week'}</small>:<button className="link" onClick={begin}>Set a weekly target</button>}
-    <WeeklyActivityPlot week={week} counts={counts} current={day(today)} mode={weeklyChart} motion={intensity>0}/>
+    <WeeklyActivityPlot week={week} counts={counts} totals={totals} current={day(today)} mode={weeklyChart} motion={intensity>0}/>
   </Card>
 }
 export function Deadlines({title,tasks,today}:Props){

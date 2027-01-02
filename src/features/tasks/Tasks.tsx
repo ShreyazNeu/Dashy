@@ -1,3 +1,4 @@
+import {DeleteTaskDialog} from '../../components/ui/DeleteTaskDialog'
 import {TaskBatch} from './TaskBatch'
 import {useTaskWrite} from './useTaskWrite'
 import {taskDay,inBacklog} from '../calendar/reschedule'
@@ -115,21 +116,7 @@ export function Tasks({compact=false,title='Tasks',inspect,openCalendar,selected
   if(sort==='Due date')list.sort(byDueDate)
   if(sort==='Estimate')list.sort((a,b)=>(a.minutes??Infinity)-(b.minutes??Infinity))
   const [pending,remove]=useState<Task>()
-  const [deleting,setDeleting]=useState(false)
-  const [deleteError,reportDelete]=useState('')
-  const confirmation=useRef<HTMLDialogElement>(null)
   const listTitle=useRef<HTMLDivElement>(null)
-  useLayoutEffect(()=>{if(pending)confirmation.current?.showModal()},[pending])
-  async function confirmDelete(){
-    if(!pending||deleting)return
-    setDeleting(true)
-    try{
-      await deleteTask(pending.id)
-      confirmation.current?.close()
-      listTitle.current?.focus()
-    }catch{reportDelete('Could not delete the task. Try again.')}
-    finally{setDeleting(false)}
-  }
   const visibleId=list.find(t=>t.id===selectedId)?.id??list[0]?.id??''
   const loaded=tasks!==undefined
   useLayoutEffect(()=>{if(loaded)onVisible?.(visibleId)},[visibleId,onVisible,loaded])
@@ -182,15 +169,7 @@ export function Tasks({compact=false,title='Tasks',inspect,openCalendar,selected
         {(t,firstId)=><Row remove={remove} active={t.id===selectedId} fields={fields} inspect={inspect} key={t.id} task={t} firstId={firstId} categories={categories} openCalendar={openCalendar}/>}
       </TaskBatch>}
     </div>
-    {pending&&<dialog className="action-dialog" ref={confirmation} aria-label="Delete task" onCancel={e=>{if(deleting)e.preventDefault()}}
-      onClose={()=>{remove(undefined);reportDelete('')}}>
-      <h2>Delete “{pending.title}”?</h2>
-      {!!pending.steps?.length&&<p>This also deletes its subtasks.</p>}
-      {deleteError&&<p role="alert">{deleteError}</p>}
-      <div className="bar">
-        <button className="control" disabled={deleting} onClick={()=>confirmation.current?.close()}>Cancel</button>
-        <button className="danger" disabled={deleting} onClick={()=>void confirmDelete()}>Delete task</button>
-      </div>
-    </dialog>}
+    {pending&&<DeleteTaskDialog title={pending.title} remove={()=>deleteTask(pending.id)}
+      cancel={()=>remove(undefined)} removed={()=>listTitle.current?.focus()}/>}
   </Card>
 }

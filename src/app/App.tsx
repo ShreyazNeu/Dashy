@@ -1,10 +1,12 @@
+import {ViewSkeleton} from './ViewSkeleton'
 import {desktop} from '../lib/db'
+import {WindowBar} from './WindowBar'
 import {Daily,type DailyDrafts} from '../features/daily/Daily'
 import {EditorHost} from '../components/ui/Editor'
 import {DailyBar} from '../features/daily/DailyBar'
 import {day} from '../lib/date'
 import {DayStrip} from '../features/home/DayStrip'
-import {Component,lazy,Suspense,type ReactNode,useId,useLayoutEffect,useRef,useState} from 'react'
+import {Component,lazy,Suspense,type ReactNode,useId,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Moon,Sun,SlidersHorizontal,ChevronDown} from 'lucide-react'
 import {useToday} from '../lib/useToday'
 
@@ -37,7 +39,7 @@ const TaskSpace=lazy(()=>import('../features/tasks/TaskSpace').then(m=>({default
 const SettingsPanel=lazy(()=>import('../features/settings/Settings').then(m=>({default:m.SettingsPanel})))
 const Studio=lazy(()=>import('../features/settings/Studio').then(m=>({default:m.Studio})))
 
-class ViewBoundary extends Component<{children:ReactNode;exit?:()=>void}> {
+class ViewBoundary extends Component<{view:string;children:ReactNode;exit?:()=>void}> {
   state={failed:false}
   static getDerivedStateFromError(){return {failed:true}}
   render(){
@@ -46,7 +48,7 @@ class ViewBoundary extends Component<{children:ReactNode;exit?:()=>void}> {
       {this.props.exit&&<button className="control" onClick={this.props.exit}>Back to dashboard</button>}
       <button className="control" onClick={()=>location.reload()}>Reload vOS</button>
     </section>
-    return <Suspense fallback={<div role="status">Loading view…<div className="launch-layout" aria-hidden="true"><span/><span/><span/></div></div>}>{this.props.children}</Suspense>
+    return <Suspense fallback={<ViewSkeleton view={this.props.view}/>}>{this.props.children}</Suspense>
   }
 }
 
@@ -125,6 +127,13 @@ export default function App(){
   const [tab,setTab]=useState('Appearance')
   const savedLight=useTheme()
   const savedPrefs=usePreferenceData()
+  // A non-sensitive paint hint only. The saved workspace still owns the theme.
+  useLayoutEffect(()=>{
+    if(savedLight===undefined)return
+    try{
+      localStorage.setItem('vos.launch',JSON.stringify({light:savedLight,still:savedPrefs.motionIntensity==='Off'}))
+    }catch{/* Private storage can be unavailable. Startup uses its default palette. */}
+  },[savedLight,savedPrefs.motionIntensity])
   const active=useDesign(savedPrefs.studioId)
   const [preview,edit]=useState<Design>()
   // The studio uses Home as a preview canvas, not as a navigation action.
@@ -154,6 +163,7 @@ export default function App(){
   const layouts=useLayouts()
   const taskData=useTaskData(areas?.active.id)
   const tasks=taskData.allTasks
+  const categories=useMemo(()=>categoriesOf(tasks??[]),[tasks])
   useLayoutEffect(()=>{
     if(!historyFocus.current||preview||arranging||!areas||!tasks||savedLight===undefined)return
     historyFocus.current=false
@@ -165,7 +175,7 @@ export default function App(){
   const subtitle=prefs.subtitle.trim()
   const customSubtitle=subtitle.toLowerCase()==='work dashboard'?'':subtitle
   if(!areas||!tasks||savedLight===undefined)return null
-  const content=<ViewBoundary key={page}>
+  const content=<ViewBoundary key={page} view={page}>
       {page==='Calendar'&&<Calendar selected={selectedDate} select={setDate} today={today} openTask={openTask} focusAgenda={focusAgenda}/>}
       {page==='Tasks'&&<TaskSpace key={taskId??'tasks'} openedTask={taskId} openCalendar={openCalendar}/>}
       {page==='History'&&<History/>}
@@ -184,9 +194,10 @@ export default function App(){
       event.preventDefault()
       target.focus()
     }}>Skip to main content</a>
+    {import.meta.env.MODE==='desktop'&&desktop&&<WindowBar/>}
     <span className="sr-only" role="status">{viewName}</span>
     <main id={home?'main':undefined} tabIndex={-1} data-studio={!!preview}><EditorHost>
-      {!preview&&!draft&&<DailyBar page={page} select={select} categories={categoriesOf(tasks)} date={page==='Calendar'?selectedDate:undefined} plan={page==='Today'&&!backlog?day(picked??today):undefined}/>}
+      {!preview&&!draft&&<DailyBar page={page} select={select} categories={categories} date={page==='Calendar'?selectedDate:undefined} plan={page==='Today'&&!backlog?day(picked??today):undefined}/>}
       {tools&&<header className="workspace-heading" id={home?undefined:'main'} tabIndex={-1}>
         <div className="workspace-title">
           {!home?<h1>{page}</h1>:prefs.greeting==='Show'?<>
@@ -241,12 +252,12 @@ export default function App(){
       {preferenceIssue&&<FieldFeedback>{preferenceIssue}</FieldFeedback>}
       {page==='Today'&&<Daily key={areas.active.id} drafts={dailyDrafts} backlog={backlog} showBacklog={showBacklog} picked={picked} pick={pickDay} today={today} openCalendar={openCalendar}/>}
       {home&&<DayStrip openCalendar={openCalendar} config={design?.rail??defaultOverview} today={today} openTasks={()=>select('Tasks')} inert={!!draft||!!preview}/>}
-      {home&&<ViewBoundary><Home openTask={!preview&&!draft?openTask:undefined} openCalendar={!preview&&!draft?openCalendar:undefined} saved={layouts} design={preview??active} pick={preview?pick:undefined} selected={target} today={today} draft={draft} adjust={adjust}/></ViewBoundary>}
+      {home&&<ViewBoundary view="Home"><Home openTask={!preview&&!draft?openTask:undefined} openCalendar={!preview&&!draft?openCalendar:undefined} saved={layouts} design={preview??active} pick={preview?pick:undefined} selected={target} today={today} draft={draft} adjust={adjust}/></ViewBoundary>}
 
       {content}
       <Folder visible={page==='Settings'&&tab==='Backup'}/>
     </EditorHost></main>
-    {preview&&layouts&&<ViewBoundary exit={()=>edit(undefined)}><Studio value={preview} edit={edit} selected={target} pick={pick}
+    {preview&&layouts&&<ViewBoundary view="Studio" exit={()=>edit(undefined)}><Studio value={preview} edit={edit} selected={target} pick={pick}
       tiles={layouts.items.find(l=>l.name===layouts.active)!.tiles} close={()=>{edit(undefined)}}/></ViewBoundary>}
   </div></PreferencesContext.Provider></AreasContext.Provider></TaskContext.Provider>
 }
