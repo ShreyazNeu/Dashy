@@ -4,19 +4,25 @@
 
 <h1 align="center">vOS Dashboard</h1>
 
-<p align="center">Plan your day, focus on one task and review your week.</p>
+<p align="center">A local-first planner for Windows and the web. Plan your day, run a focus session and review your week.</p>
 
 <p align="center">
-  <a href="https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.1/vOS-2.0.1-windows-x64.zip"><strong>Download for Windows</strong></a>
-  &nbsp; · &nbsp; <a href="https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.1/vOS-2.0.1-web.zip"><strong>Download for web hosting</strong></a>
+  <a href="https://github.com/ShreyazNeu/Dashy/releases/download/v2.1.0/vOS-2.1.0-windows-x64.zip"><strong>Download for Windows</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/ShreyazNeu/Dashy/releases/download/v2.1.0/vOS-2.1.0-web.zip"><strong>Download for web hosting</strong></a>
   &nbsp; · &nbsp; <a href="#get-started">Setup</a>
   &nbsp; · &nbsp; <a href="https://github.com/ShreyazNeu/Dashy/releases/latest">Release notes</a>
 </p>
 
 <p align="center">
-  <img src="docs/preview.png" width="960" alt="vOS dashboard with pinned tasks, a focus timer, weekly goal, deadlines and activity">
-  <br><sub>A sample project in the Alpine workspace.</sub>
+  <img src="docs/preview.png" width="960" alt="Today in vOS with a seven-day planner, four sample tasks and a 25-minute focus dial">
+  <br><sub>v2.1.0 · Polish — Today in the Alpine workspace.</sub>
 </p>
+
+## New in 2.1.0
+
+- Schedule a task with the calendar and time picker, or type the exact minute.
+- Press **Ctrl + K**, move through results with the arrow keys and press **Enter** to edit.
+- See daily progress at a glance. Finishing one of two tasks now fills half the bar.
 
 ## How it works
 
@@ -30,12 +36,12 @@ Choose a work area to separate projects. Rearrange dashboard cards and adjust th
 
 ### Windows desktop
 
-1. [Download the Windows ZIP](https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.1/vOS-2.0.1-windows-x64.zip) and extract it.
+1. [Download the Windows ZIP](https://github.com/ShreyazNeu/Dashy/releases/download/v2.1.0/vOS-2.1.0-windows-x64.zip) and extract it.
 2. Open **vOS.exe**. You need 64-bit Windows and Microsoft Edge WebView2. The executable is unsigned, so Windows may show an unknown publisher warning.
 
 ### Web hosting
 
-1. [Download the web ZIP](https://github.com/ShreyazNeu/Dashy/releases/download/v2.0.1/vOS-2.0.1-web.zip) and extract it. The site is already built.
+1. [Download the web ZIP](https://github.com/ShreyazNeu/Dashy/releases/download/v2.1.0/vOS-2.1.0-web.zip) and extract it. The site is already built.
 2. Upload **everything inside** the extracted folder to the root of a dedicated HTTPS site. Keep `index.html`, `sw.js` and `assets/` together. For example, use `https://planner.example.com/`. A subfolder such as `/Dashy/` won’t work with this build.
 3. Open the site online once to cache the app. Each browser keeps its own workspace. Hosting the files does not sync tasks between devices.
 
